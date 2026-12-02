@@ -1,45 +1,70 @@
-IoT Audit / ARC-Audit - Overleaf source package
+IoT Audit / ARC-Audit - Overleaf Source Package & Evidence Guide
+(Synced: 2026-12-02, EN 14 pages / CN 13 pages, Tables I--VII, Figs. 1--6)
 
-英文独立主稿使用 main.tex 和 pdfLaTeX。导入 Overleaf 时，将 main.tex、
-IEEEtran.cls、IEEEtran.bst、IEEEabrv.bib、bstcontrol.bib、references.bib 和
-正文引用的 figures/ 文件按原目录结构打包，再选择 New Project → Upload Project。
-中文独立主稿使用 main_cn.tex 和 XeLaTeX，打包时选用中文主文件及其引用的插图。
-中文稿指定 Windows 中文字体，在线编译时需在上传副本中配置可用的对应字体。
+一、Overleaf 上传与编译说明
+1. 英文独立主稿（main.tex -> main.pdf，14 页，pdfLaTeX）：
+   导入 Overleaf 时，按原目录结构打包以下文件后选择 New Project -> Upload Project：
+   - 主文件与模板：main.tex、IEEEtran.cls、IEEEtran.bst、IEEEabrv.bib、bstcontrol.bib、references.bib
+   - 正文插图（figures/）：
+     * figures/architecture.pdf
+     * figures/c1_arc_audit.pdf
+     * figures/c2_arc_audit.pdf
+     * figures/c2_ext_audit.pdf
+     * figures/c3_arc_audit.pdf
+     * figures/c3_ext_recovery.pdf
+2. 中文独立主稿（main_cn.tex -> main_cn.pdf，13 页，XeLaTeX）：
+   按原目录结构打包 main_cn.tex、上述模板/参考文献文件，以及正文插图（figures/cn/）：
+   - figures/cn/architecture.pdf
+   - figures/cn/c1.pdf
+   - figures/cn/c2.pdf
+   - figures/cn/c2_ext_audit.pdf
+   - figures/cn/c3.pdf
+   - figures/cn/c3_ext_recovery.pdf
+   注：中文稿指定 Windows 中文字体（SimSun / SimHei / KaiTi / FangSong），在线编译时需在上传副本中配置可用字体。
 
-中英文稿分别作为独立主稿编译。方法、评估口径及用于支撑结论的机制对照
-均在主稿中。evidence/ 用于核验和复现实验。
+二、正文与图表统一命名口径
+- 核心算法：CCG（Alg. 1，成本确认分组）、BST（Alg. 2，批次封装与打标）、PACA（Alg. 3，公开聚合闭包审计）、AER（Alg. 4，含 VerifiedOpen 精确认证恢复）。
+- 实验口径：RQ1 对比 ARC-Audit (CCG) 与 5 个基线；RQ2 统一使用 ARC-Public (PACA) 与 ARC-Indexed；RQ3/RQ4 统一使用 ARC-Audit（β=0.10 / β=0.30）、ARC (Conserv.)、ARC (NoEC)；Zuo et al. (CCPE 2022) 全文统一记为 RepEC+（组合基线 FiDD+RepEC+），采用其复制与 RS 核心适配器（不含 HDS 与集群网络拓扑调度）。
 
-当前目录保存论文、排版表格、插图及绘图源行。原始观测、配置和源码快照位于本工作区的独立归档。
+三、实验证据归档与校验信息（WSL 仓库：/home/zsw/codes/Paper/Exp/Iot_Audit_MY）
+1. 内部核心与 6h 窗口冻结归档（dual_hai_20261008_v3；RQ1 6h 核验、RQ2 内部接口与机制对照、RQ3 β=0.10 内部消融）：
+   - 本地相对位置：../Iot_Audit/ARC-Audit_Overleaf_Latest_Miao_20260930_222314/evidence/current-secure/
+   - WSL 归档目录：results/route_a_secure/dual_hai_20261008_v3/
+   - 已核验 SHA-256：
+     * CONTRIBUTION_SOURCES.json:
+       b453e50aa1dd8a6cbccb9f89160cc2e5ae691a5705a44ce565ab69381c900c67
+     * config/full/run_manifest.json:
+       d1a5c4886491ff067c4210e3a9e23326fcdfe06bf4443428a29121342987f6c2
+     * config/reduced/run_manifest.json:
+       6d8c77aa9aedb47289ab87eb58988ad10e0503ccefde96e4df5f07236d3f3fbe
+   - 汇总核验命令（归档根目录）：python verify_current_evidence.py
+   - 逐案记录：results/C1_observations.csv、C2_observations.csv、C3_observations.csv 与 mechanism_controls.csv（kind=representation-audit）。
 
-归档标识
-  dual_hai_20261008_v3
-  C1: reduced；C2/C3 与机制对照: full
-  归档位置（相对于本目录）:
-  ../Iot_Audit/ARC-Audit_Overleaf_Latest_Miao_20260930_222314/evidence/current-secure/
-  CONTRIBUTION_SOURCES.json 的 SHA-256:
-  b453e50aa1dd8a6cbccb9f89160cc2e5ae691a5705a44ce565ab69381c900c67
-  config/full/run_manifest.json 的 SHA-256:
-  d1a5c4886491ff067c4210e3a9e23326fcdfe06bf4443428a29121342987f6c2
-  config/reduced/run_manifest.json 的 SHA-256:
-  6d8c77aa9aedb47289ab87eb58988ad10e0503ccefde96e4df5f07236d3f3fbe
+2. 全量 7 日外部基线对比归档（RQ1–RQ3 外部对比与 Rust blst 微基准）：
+   - WSL 归档目录：results/route_a_secure/literature_step2_plan75/（含 builds/、literature/、export/、run_manifest.json）
+   - 覆盖基线：EntroGD、GreedyGD、FiDD、MPA、SearchAudit、TREAT、RepEC+、RampDedup。
 
-从归档根目录核验论文汇总值:
-  python verify_current_evidence.py
+3. RQ3 全覆盖配置（β=0.30，1.26x 存储）同口径对齐结果：
+   - WSL 归档目录：results/route_a_secure/arc_beta030_aligned/
+   - 关键文件：beta030_observations.csv、beta030_summary.csv、beta030_summary.json。
 
-逐案核对:
-  results/C1_observations.csv、C2_observations.csv、C3_observations.csv
-  位于归档 results/ 下。C2 表示机制对照取 mechanism_controls.csv 中
-  kind=representation-audit 的四条记录。正文 C3 配对表按数据段、布局、
-  擦除率、案例、批次和目标对齐记录，每个布局及擦除率各有 50 个匹配案例。
+4. RQ4 端到端六阶段全生命周期验证（7 日批次，70 例/方案，Table VII）：
+   - WSL 归档目录：results/route_a_lifecycle/formal_v1/
+   - 覆盖方案：ARC (β=0.10 / β=0.30)、ARC (Conserv.)、ARC (NoEC)、BA-FGDIA、MixAudit、CRMRDA、FiDD+RepEC+、MPA+TREAT。
+   - 已核验 SHA-256（见 formal_v1/SHA256.json）：
+     * observations.csv:
+       af30a350fdbe06977a29f76c34c75d2e303b02c46faf0de3384ea7477dd0e2e2
+     * summary.json:
+       a1c6d30c9c9e3fcb5ab16315482d67b0f0d81e087796ea9068bc63373cab0366
+     * COMPLETE.json:
+       f0f1843eba7ad77703ec8fa8dfd1ee5fb98953631660a766802877f8d23f6757
+     * table_lifecycle.tex:
+       53d5fff23039fe6c74829e85aa20471ecbeb8088dc1f0acb0bd378e488587245
 
-本地复跑:
-  WSL 项目 /home/zsw/codes/Paper/Exp/Iot_Audit_MY 的冻结结果位于
-  results/route_a_secure/dual_hai_20261008_v3。
-  正式复跑应使用归档源码快照及匹配输入，避免覆盖冻结结果。将两个原始 CSV
-  置于快照根目录的 database/hai21_raw/（train1.csv 和 train2.csv），并依据
-  对应 run_manifest.json 核验输入哈希、源码和依赖版本。复跑入口位于
-  source_snapshot/sandbox/route_a_secure/experiment.py。
-  在配置好快照依赖的环境中，从 source_snapshot/ 运行:
-    python sandbox/route_a_secure/experiment.py --profile full --preflight --out /tmp/arc-audit-full-check
-  正式运行时移除 --preflight，并指定独立输出目录。C1 使用 --profile reduced。
-  当前稿新增的 C3 配对表来自归档观测，耗时仍为原始运行中的实测值。
+四、本地复跑入口（避免覆盖冻结归档，需指定独立输出目录）
+- 核心归档预检与复跑（将 train1.csv、train2.csv 置于 database/hai21_raw/）：
+  python sandbox/route_a_secure/experiment.py --profile full --preflight --out /tmp/arc-audit-full-check
+  （正式复跑时移除 --preflight；6h 窗口使用 --profile reduced）
+- RQ4 全生命周期复跑与单元测试：
+  pytest sandbox/route_a_lifecycle/test_lifecycle.py
+  python sandbox/route_a_lifecycle/run_lifecycle.py --help

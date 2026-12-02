@@ -18,6 +18,9 @@
 \linespread{1.10}
 \usepackage[nocompress]{cite}
 \interdisplaylinepenalty=2500
+\setlength{\textfloatsep}{7pt plus 2pt minus 1pt}
+\setlength{\dbltextfloatsep}{7pt plus 2pt minus 1pt}
+\def\IEEEbibitemsep{0pt plus 0.2pt}
 \usepackage[colorlinks=true,allcolors=blue]{hyperref}
 
 \newcounter{algorithm}
@@ -52,7 +55,7 @@
 \bstctlcite{IEEEexample:BSTcontrol}
 \maketitle
 \begin{abstract}
-共享压缩可降低工业物联网（IIoT）数据存储开销，却将单条记录解码与共享字典页耦合。由于加密隐藏了记录引用的具体字典行，无解密密钥的公开验证者与持有密钥的授权恢复者对同一记录需覆盖不同的页集合。ARC-Audit 通过单一认证布局将逻辑比特区间映射到密文页以消除该不对称性：公开验证者据此构造覆盖全部潜在依赖的认证恢复闭包（ARC），合并多目标重叠页并发起新鲜聚合挑战；授权恢复者则先认证解密引用页以解析精确字典行，再获取其余依赖页。在每批次存储预算内，ARC-Audit 对选定密文页施加 Reed--Solomon 编码保护，并对直接获取与修复页执行相同的完整性校验。本文证明了解码正确性、闭包覆盖、等泄漏保密性及响应／记录真实性。在 HAI 数据集两个完整数据段（442,802 条记录）上，ARC-Audit 相比 EntroGD 与 GreedyGD 降低 35.5\%--53.2\% 安全云端存储，无需吉字节级外部目录即可实现比 MPA 与 Miao 低 39$\times$--69$\times$ 的在线审计通信量；在 5\% 擦除率下，精确依赖取页在 $\beta{=}0.10$ 时提高 +4.0/+3.6 个百分点恢复率，全覆盖配置（$1.26\times$）达 72.4\%/76.4\%（优于 $1.29\times$ 的 TREAT 与 $1.59$--$1.60\times$ 的 RepEC-Core）。
+共享压缩可降低工业物联网（IIoT）数据存储开销，却将单条记录解码与共享字典页耦合。由于加密隐藏了记录引用的具体字典行，无解密密钥的公开验证者与持有密钥的授权恢复者对同一记录需覆盖不同的页集合。ARC-Audit 通过单一认证布局将逻辑比特区间映射到密文页以消除该不对称性：公开验证者据此构造覆盖全部潜在依赖的认证恢复闭包（ARC），合并多目标重叠页并发起新鲜聚合挑战；授权恢复者则先认证解密引用页以解析精确字典行，再获取其余依赖页。在每批次存储预算内，ARC-Audit 对选定密文页施加 Reed--Solomon 编码保护，并对直接获取与修复页执行相同的完整性校验。本文证明了解码正确性、闭包覆盖、等泄漏保密性及响应／记录真实性。在硬件在环增强工业控制系统（Hardware-in-the-Loop Augmented ICS，HAI）数据集两个完整数据段（442,802 条记录）上，ARC-Audit 相比 EntroGD 与 GreedyGD 降低 35.5\%--53.2\% 安全云端存储。每批审计 256 个目标时，无需吉字节级外部目录即可实现比 MPA 与 SearchAudit 低 39$\times$--69$\times$ 的在线审计通信量。在 5\% 擦除率下，精确取页在 $\beta{=}0.10$ 时较保守取页提高了 4.0/3.6 个百分点的恢复率，全覆盖配置（$1.26\times$）达 72.4\%/76.4\%（优于 $1.29\times$ 的 TREAT 与 $1.59$--$1.60\times$ 的 RepEC+）。在六阶段端到端全生命周期验证中，ARC-Audit 无需重打标签与外部目录即 100\% 通过全部阶段，云端存储较三副本方案 CRMRDA 降低 19.9$\times$。
 \end{abstract}
 \begin{IEEEkeywords}
 工业物联网，广义去重，公开完整性审计，认证记录恢复，依赖闭包，认证加密。
@@ -71,42 +74,45 @@ ARC-Audit 引入\emph{认证恢复闭包}（authenticated recovery closure，ARC
 \begin{itemize}
 \item \emph{加密布局上的双角色依赖规划。}本文设计了单一认证布局，将结构化的比特区间几何与加密的解码数值分离。这使得公开验证者无需解密密钥即可构造充分闭包，同时允许授权恢复者在认证引用后将取数范围缩减至精确依赖。
 \item \emph{依赖感知的公开聚合审计。}ARC-Audit 将闭包规划与基于 BLS12-381 的线性同态认证器结合，合并跨目标重叠页并将快照、目标与所选页集绑定至新鲜挑战，从而避免引用传输与逐页证明开销。
-\item \emph{可寻址共享表示与受预算约束的精确恢复。}ARC-Audit 的分组广义去重编码器（SDA-GGD）按全量输入序列化成本确认字段合并，并保留页级区间边界。在擦除恢复方面，密文 RS 层在序列化存储上限内保护选定页，并以与直接取页相同的校验规则验证修复页。
+\item \emph{可寻址共享表示与受预算约束的精确恢复。}ARC-Audit 的成本确认分组广义去重编码器（CCG，算法~\ref{alg:grouping}）按全量输入序列化成本确认字段合并，并保留页级区间边界。在擦除恢复方面，密文 RS 层在序列化存储上限内保护选定页，并以与直接取页相同的校验规则验证修复页。
 \end{itemize}
 
-本文在 HAI 21.03 工业控制数据集的两个数据段上对比内部消融与八种已发表去重、审计及恢复方案。在全部七个自然日批次上，SDA-GGD 相比按字段独立 GD 节省 10.8\%--11.4\% 云端存储、相比 EntroGD 与 GreedyGD 节省 35.5\%--53.2\%，并将端到端封装提速 47.9\%--62.8\%。公开聚合消除了第一阶段引用传输与吉字节级外部目录，同时将在线审计通信量较 MPA 与 Miao 压低 39$\times$--69$\times$。在 5\% 名义擦除率下，精确依赖解析在 $\beta{=}0.10$ 时较保守闭包恢复提高 +4.0/+3.6 个百分点，全覆盖 ARC-Audit（$1.26\times$）分别优于 TREAT（$1.29\times$）与 RepEC-Core（$1.59$--$1.60\times$）达 47.6--56.8 与 12.4--13.2 个百分点。
+本文在 HAI 21.03 工业控制数据集的两个数据段上对比内部消融与十一种已发表去重、审计及恢复方案。在全部七个自然日批次上，CCG 相比按字段独立 GD（Per-field-GD）节省 10.8\%--11.4\% 云端存储、相比 EntroGD 与 GreedyGD 节省 35.5\%--53.2\%，并将端到端封装提速 47.9\%--62.8\%。公开聚合消除了第一阶段引用传输与吉字节级外部目录，在每批审计 256 个目标时将在线审计通信量较 MPA 与 SearchAudit 压低 39$\times$--69$\times$。在 5\% 名义擦除率下，精确依赖解析在 $\beta{=}0.10$ 时较保守闭包恢复提高 +4.0/+3.6 个百分点，全覆盖 ARC-Audit（$1.26\times$）分别优于 TREAT（$1.29\times$）与 RepEC+（$1.59$--$1.60\times$）达 47.6--56.8 与 12.4--13.2 个百分点。在七个日批次的六阶段端到端全生命周期验证中，ARC-Audit 无需外部目录与重打标签即 100\% 通过全部审计、故障检出、恢复与再审计断言，云端存储较 CRMRDA 降低 19.9$\times$，并在未引用字典页擦除下保持 100\% 恢复率（Conservative 为 0\%）。
 \section{相关工作}
 \subsection{共享压缩与选择性访问}
 共享压缩在局部编码与共享字典之间划分记录内容。GD 由共享基和逐记录偏差重建数据块~\cite{Talasila2019}。在此基础上，GreedyGD 选择基比特以同时支持压缩与直接分析~\cite{Hurst2024GreedyGD}，EntroGD 则将分析摘要与熵引导压缩相结合~\cite{Zhao2026EntroGD}。上述方案聚焦于压缩率与原位分析，而 ARC-Audit 通过认证记录区间和字典布局将共享表示与密码学验证连接起来，使验证者无需读取引用即可选取密文页。
 
-保密性与选择性访问对共享表示提出了进一步约束。基于相似性的安全去重通过带所有权证明的模糊消息锁定加密~\cite{Jiang2023FuzzyDedup}与外包 IIoT 存储管理~\cite{Gao2024}解决所有权与保密问题。与本文访问模型更接近的是 TREAT~\cite{Taurone2024TREAT}，其结合 GD、编码、重排与选择性获取以支持分布式物联网查询；其 GD 表示支持按 BaseID 寻址字典项，实测查询流程则预先获取完整字典并用 BaseID 做谓词过滤。相比之下，ARC-Audit 在同一认证布局上服务两类角色：公开验证者在引用保持加密时覆盖所有潜在解码依赖，授权恢复者则在接受规范化记录前依次认证引用及其指向的密文依赖。
+保密性与选择性访问对共享表示提出了进一步约束。加密去重以块级消息锁定加密（MLE）为基础~\cite{Chen2015BLMLE}，并扩展至雾辅助物联网报告去重~\cite{Jiang2022FVCDedup}、带所有权证明的模糊消息锁定加密~\cite{Jiang2023FuzzyDedup}、外包 IIoT 存储管理~\cite{Gao2024}以及面向在线暴力破解攻击的相似性感知防御~\cite{Ha2026SimilarityDefense}。与本文访问模型更接近的是 TREAT~\cite{Taurone2024TREAT}，其结合 GD、编码、重排与选择性获取以支持分布式物联网查询；其 GD 表示支持按 BaseID 寻址字典项，实测查询流程则预先获取完整字典并用 BaseID 做谓词过滤。相比之下，ARC-Audit 在同一认证布局上服务两类角色：公开验证者在引用保持加密时覆盖所有潜在解码依赖，授权恢复者则在接受规范化记录前依次认证引用及其指向的密文依赖。
 
 \subsection{公开审计与可取回性}
-公开存储验证针对受挑战对象建立完整性保证。可证明数据持有（PDP）验证外包存储持有性~\cite{Ateniese2007PDP}，可取回性证明（PoR）则通过提取算法将挑战响应与数据恢复关联起来~\cite{Juels2007POR,ShachamWaters2013}。后续研究扩展了 PoR 框架~\cite{Bowers2009PORTheory}，在 HAIL 中将完整性检查与分布式冗余结合~\cite{Bowers2009HAIL}，并在动态 PDP 中利用认证字典支持更新~\cite{Erway2009DPDP}。近期的压缩 PDP 构造进一步降低了认证器存储开销，并通过线性通信的证明交换实现去中心化多云自审计~\cite{Yang2025CompressedPDP}。与挑战任意分块或整份文件不同，ARC-Audit 直接依据记录的解码依赖推导待挑战页集合。
+公开存储验证针对受挑战对象建立完整性保证。可证明数据持有（PDP）验证外包存储持有性~\cite{Ateniese2007PDP}，可取回性证明（PoR）则通过提取算法将挑战响应与数据恢复关联起来~\cite{Juels2007POR,ShachamWaters2013}。后续研究扩展了 PoR 框架~\cite{Bowers2009PORTheory}，在 HAIL 中将完整性检查与分布式冗余结合~\cite{Bowers2009HAIL}，并在动态 PDP 中利用认证字典支持更新~\cite{Erway2009DPDP}。近期审计方案进一步降低了认证器与元数据开销，包括去中心化多云压缩自审计~\cite{Yang2025CompressedPDP}、面向移动终端的负载均衡元数据外包审计（MIDAS）~\cite{Tang2026MIDAS}、优化元数据生成的抗合谋多副本审计（CRMRDA）~\cite{Li2026MultiReplica}以及基于可信执行环境的分布式边缘匿名审计（ATRIA）~\cite{Zhang2026TEEAudit}。与挑战任意分块或整份文件不同，ARC-Audit 直接依据记录的解码依赖推导待挑战页集合。
 
-共享数据审计同样致力于降低认证冗余并支持选择性验证。早期方案通过带去重的存储证明~\cite{Zheng2012POSD}、共享认证器~\cite{Tian2022SharedAudit}、客户端链下去重~\cite{Zhang2023BlockchainAudit}以及削减密钥与认证器冗余~\cite{Miao2024SharedAudit}来融合审计与去重。隐私保护变体在加密去重与审计中保护文件所有权~\cite{Song2023EncryptedAudit}，或结合基于身份的广播加密密钥管理来保护文件标签与审计证明隐私~\cite{Zhang2025PrivacyAudit}。细粒度去重进一步衔接了审计与数据取回：Liu 等对用户内及跨用户的密文与认证标签去重，并借助重构矩阵与 Bloom 过滤器取回分布式去重块~\cite{Liu2025FineGrained}；FiDD 将细粒度去重与动态公开审计结合~\cite{Huang2026FiDD}；带仲裁的可搜索审计~\cite{Miao2025}、动态混合审计~\cite{Pan2026}及可更新多副本认证~\cite{Xu2026MPA}则分别解决其他共享存储场景下的选择性验证问题。
+共享数据审计同样致力于降低认证冗余并支持选择性验证。早期方案通过带去重的存储证明~\cite{Zheng2012POSD}、共享认证器~\cite{Tian2022SharedAudit}、客户端链下去重~\cite{Zhang2023BlockchainAudit}以及削减密钥与认证器冗余~\cite{Miao2024SharedAudit}来融合审计与去重。隐私保护与访问控制变体在加密去重与审计中保护文件所有权~\cite{Song2023EncryptedAudit}、结合基于身份的广播加密保护文件标签与审计证明隐私~\cite{Zhang2025PrivacyAudit}，或融合 CP-ABE 访问控制与去重共享审计~\cite{Yang2026CPABEAudit}。细粒度与自适应去重进一步衔接了审计与数据取回：BA-FGDIA~\cite{Liu2025FineGrained} 对用户内及跨用户的密文与认证标签去重，并借助重构矩阵与 Bloom 过滤器取回分布式去重块；FiDD 将细粒度去重与动态公开审计结合~\cite{Huang2026FiDD}；Peng 等则支持审计过程中的去重策略动态切换~\cite{Peng2027DynamicDedup}。此外，基于单证明的可验证检索与审计~\cite{Song2025OneProof}、带仲裁的可搜索审计（SearchAudit）~\cite{Miao2025}、动态混合审计（MixAudit）~\cite{Pan2026}、智能网联车队云共享动态审计~\cite{Feng2026FleetAudit}及可更新多副本认证~\cite{Xu2026MPA}分别解决了其他共享存储场景下的选择性验证问题。
 
 认证数据结构将目录查询应答绑定至数据源认证的承诺~\cite{Goodrich2003ADS}。ARC-Audit 将这一原则延伸至共享压缩记录的解码过程：公开验证者在选取充分闭包前验证签名布局，授权恢复者则在通过 BaseID 解析字典行前认证引用页。
 
 \subsection{共享存储可靠性}
-保护共享存储必须计入每项对象所服务的记录，因为公共块丢失会波及多条逻辑记录。已有研究通过基于丢失影响的复制~\cite{Bhagwat2006Reliability}及去重擦除编码存储的可靠性分析~\cite{Li2010Reliability}阐明了这种依赖效应。在系统层面，CDStore 将收敛分散与两阶段去重相结合以协同多云环境下的可靠性与存储效率~\cite{Li2015CDStore}，而 Li 等在去中心化云存储中结合非系统 Cauchy 斜坡秘密共享与去重以平衡容错与开销~\cite{Li2024TNSE}。此外，Per-File Parity 将去重前校验与文件内、文件间恢复相结合~\cite{Wu2019PFP}，RepEC+ 则协同组织复制、擦除编码、对象选择与协同恢复~\cite{Zuo2022RepECPlus}。ARC-Audit 对完整密文页应用标准 RS 编码~\cite{ReedSolomon1960}，在固定编码参数与存储预算下评估保护位置部署和精确依赖选择对认证记录恢复的影响。表~\ref{tab:lit-compare}~汇总了 ARC-Audit 与第~\ref{sec:eval}~节评估的八种外部方案的能力覆盖范围。
+保护共享存储必须计入每项对象所服务的记录，因为公共块丢失会波及多条逻辑记录。已有研究通过基于丢失影响的复制~\cite{Bhagwat2006Reliability}及去重擦除编码存储的可靠性分析~\cite{Li2010Reliability}阐明了这种依赖效应。在系统层面，CDStore 将收敛分散与两阶段去重相结合以协同多云环境下的可靠性与存储效率~\cite{Li2015CDStore}，而 RampDedup~\cite{Li2024TNSE} 在去中心化云存储中结合非系统 Cauchy 斜坡秘密共享与去重以平衡容错与开销。此外，Per-File Parity 将去重前校验与文件内、文件间恢复相结合~\cite{Wu2019PFP}，RepEC+ 则协同组织复制、擦除编码、对象选择与协同恢复~\cite{Zuo2022RepECPlus}。ARC-Audit 对完整密文页应用标准 RS 编码~\cite{ReedSolomon1960}，在固定编码参数与存储预算下评估保护位置部署和精确依赖选择对认证记录恢复的影响。表~\ref{tab:lit-compare}~汇总了 ARC-Audit 与第~\ref{sec:eval}~节评估的十一种外部方案的能力覆盖范围。
 
 \begin{table*}[t]\centering\scriptsize
 \caption{相关去重、公开审计与可靠恢复方案的定性能力对比}\label{tab:lit-compare}
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lcccccc@{}}\toprule
-方案 & 多字段去重 & 无密钥公开审计 & 精确依赖绑定 & 选择性局部恢复 & 抗主动篡改 & 额外存储／倍率\\\midrule
-GreedyGD~\cite{Hurst2024GreedyGD} & 贪心 GD & $\times$（无标签） & 仅明文 & 分析切片 & $\times$ & 基础 GD\\
-EntroGD~\cite{Zhao2026EntroGD} & 熵引导 GD & $\times$（无标签） & 仅明文 & 分析切片 & $\times$ & 基础 GD\\
-FiDD~\cite{Huang2026FiDD} & 细粒度（适配） & $\checkmark$（Type-III） & 所有者目录 & $\times$（仅审计） & $\checkmark$（配对） & 静态标签+目录\\
-Miao~\cite{Miao2025} & 关键词索引 & $\checkmark$（Type-III） & 倒排索引 & 所有者去盲 & $\checkmark$（配对） & 索引+盲化存储\\
-MPA~\cite{Xu2026MPA} & 单副本（适配） & $\checkmark$（KZG+Merkle） & 所有者目录 & $\times$（仅审计） & $\checkmark$（KZG+Merkle） & SRS+Merkle+目录\\
-TREAT~\cite{Taurone2024TREAT} & 静态批次 RLNC & $\times$ & 固定批次 & $\checkmark$（RLNC 4/5） & 哈希锚定 & $\sim 1.29\times$\\
-RepEC+~\cite{Zuo2022RepECPlus} & 重叠感知 RCF & $\times$ & 所有者目录 & $\checkmark$（复制+RS） & 哈希锚定 & $\sim 1.59$--$1.60\times$\\
-Li2024~\cite{Li2024TNSE} & 斜坡共享（$t{=}1,k{=}4,n{=}6$） & $\times$ & 逐页分片 & $\checkmark$（4-of-6） & 分片摘要 & $\sim 2.18\times$\\
-\textbf{ARC-Audit（本文）} & \textbf{SDA-GGD} & \textbf{$\checkmark$（公开闭包）} & \textbf{$\checkmark$（清单+精确）} & \textbf{$\checkmark$（RS+精确）} & \textbf{$\checkmark$（AEAD+BLS+RS）} & \textbf{$1.10\times$ / $1.26\times$}\\\bottomrule
+\begin{tabular}{@{}lccccc@{}}\toprule
+方案 & 多字段去重 & 无密钥公开审计 & 精确依赖绑定 & 选择性局部恢复 & 抗主动篡改\\\midrule
+GreedyGD~\cite{Hurst2024GreedyGD} & 贪心 GD & $\times$（无标签） & 仅明文 & 分析切片 & $\times$\\
+EntroGD~\cite{Zhao2026EntroGD} & 熵引导 GD & $\times$（无标签） & 仅明文 & 分析切片 & $\times$\\
+FiDD~\cite{Huang2026FiDD} & 细粒度（适配） & $\checkmark$（Type-III） & 所有者目录 & $\times$（仅审计） & $\checkmark$（配对）\\
+SearchAudit~\cite{Miao2025} & 关键词索引 & $\checkmark$（Type-III） & 倒排索引 & 所有者去盲 & $\checkmark$（配对）\\
+MPA~\cite{Xu2026MPA} & 单副本（适配） & $\checkmark$（KZG+Merkle） & 所有者目录 & $\times$（仅审计） & $\checkmark$（KZG+Merkle）\\
+TREAT~\cite{Taurone2024TREAT} & 静态批次 RLNC & $\times$ & 固定批次 & $\checkmark$（RLNC 4/5） & 哈希锚定\\
+RepEC+~\cite{Zuo2022RepECPlus} & 重叠感知 RCF & $\times$ & 所有者目录 & $\checkmark$（复制+RS） & 哈希锚定\\
+RampDedup~\cite{Li2024TNSE} & 斜坡共享（$t{=}1,k{=}4,n{=}6$） & $\times$ & 逐页分片 & $\checkmark$（4-of-6） & 分片摘要\\
+BA-FGDIA~\cite{Liu2025FineGrained} & 块级去重（MLE） & $\checkmark$（BLS+重签） & 矩阵 $\tilde M$+CBF & $\times$（无原生纠删） & $\checkmark$（配对）\\
+MixAudit~\cite{Pan2026} & 块级去重（MLE） & $\checkmark$（HVT+eMHT） & eMHT+扇区密钥 & $\times$（无原生纠删） & $\checkmark$（配对）\\
+CRMRDA~\cite{Li2026MultiReplica} & $\times$（三副本） & $\checkmark$（RSA） & 逐副本块映射 & $\checkmark$（三副本） & $\checkmark$（RSA+签名）\\
+\textbf{ARC-Audit（本文）} & \textbf{CCG} & \textbf{$\checkmark$（公开闭包）} & \textbf{$\checkmark$（清单+精确）} & \textbf{$\checkmark$（RS+精确）} & \textbf{$\checkmark$（AEAD+BLS+RS）}\\\bottomrule
 \end{tabular}
-\tabnote{第~\ref{sec:eval}~节的定量评估在共享加密归档上实现各外部方案的组件级密码／编码适配器，不包含原系统的区块链共识、动态更新或多用户密钥交换层，并在对应基线处明示。}
+\tabnote{第~\ref{sec:eval}~节的定量评估在共享加密归档上实现各外部方案的组件级密码／编码适配器（例如 RepEC+ 采用其复制与 RS 纠删码核心适配器，不含历史多快照增量选择 HDS 与集群网络拓扑调度；原系统的区块链共识、动态更新或多用户密钥交换层均予剥离并在对应基线处明示）。表中 RLNC 与 AEAD 分别指随机线性网络编码（random linear network coding）与关联数据认证加密（authenticated encryption with associated data）。为行文简明，将原文未命名的 \cite{Miao2025}、\cite{Pan2026} 与 \cite{Li2024TNSE} 方案分别记为 SearchAudit、MixAudit 与 RampDedup。}
 \end{table*}
 
 \section{系统模型与问题定义}\label{sec:model}
@@ -122,7 +128,7 @@ Li2024~\cite{Li2024TNSE} & 斜坡共享（$t{=}1,k{=}4,n{=}6$） & $\times$ & �
 \left\{(b,p):\left\lfloor\frac{a}{8P_0}\right\rfloor
 \leq p\leq\left\lfloor\frac{a+w-1}{8P_0}\right\rfloor\right\},
 \end{equation}
-且 $\Phi_{\mathcal L}(a,0)=\varnothing$。
+且 $\Phi_{\mathcal L}(a,0)=\varnothing$；对任意比特区间 $L=[a,a+w)$ 简记 $\Phi_{\mathcal L}(L)=\Phi_{\mathcal L}(a,w)$。
 
 在固定表示与确定性解码器下，记录 $i$ 的精确依赖集 $\mathcal D_{\mathcal L}(i)$ 涵盖其结构、引用、局部数据、标签与实际引用字典行所在页；因引用加密，公开恢复闭包 $K_{\mathcal L}(i)$ 将相关组完整字典纳入以覆盖一切可能引用：
 \begin{equation}\label{eq:sufficient-set}
@@ -165,15 +171,14 @@ $\beta,B_{\rm side}$ & 保护预算比例与计费辅助保护文件字节数\\\
 
 \begin{figure*}[t]\centering
 \includegraphics[width=\textwidth]{figures/cn/architecture.pdf}
-\caption{ARC-Audit 的系统架构。图中的页块示意公开审计与授权恢复各自覆盖的字典页。}
+\caption{ARC-Audit 系统架构与信任边界：基于 CCG 与 BST 的外包与信任锚分发（\textcircled{1}--\textcircled{2}）、基于公开闭包 $U(T)$ 的无密钥 PACA 聚合审计（\textcircled{3}--\textcircled{4}），以及基于精确依赖 $D(T)$ 的两阶段 AER 授权恢复与可选 RS$(10,8)$ 擦除修复（\textcircled{5}--\textcircled{6}'）。}
 \label{fig:architecture}\end{figure*}
 
 \section{ARC-Audit 方案设计}\label{sec:design}
-\subsection{方案概述}
-如图~\ref{fig:architecture}~所示，ARC-Audit 围绕单一认证布局协同组织编码、封装、审计、恢复与预算保护：第~\ref{sec:c1}~节设计全量成本确认的 SDA-GGD 分组编码；第~\ref{sec:seal}~节将容器封装为签名清单承诺的可寻址密文页；第~\ref{sec:c2}--\ref{sec:audit}~节推导公开闭包 $U(T)$ 与新鲜 BLS12-381 聚合审计；第~\ref{sec:c3}--\ref{sec:protection}~节实现精确依赖恢复 $D(T)$ 与同口径认证的 RS 密文修复。
+如图~\ref{fig:architecture}~所示，ARC-Audit 围绕单一认证布局协同组织编码、封装、审计、恢复与预算保护：第~\ref{sec:c1}~节设计全量成本确认分组（\textsf{CCG}，算法~\ref{alg:grouping}）；第~\ref{sec:seal}~节通过批次封装与标签生成（\textsf{BST}，算法~\ref{alg:seal}）将容器封装为签名清单承诺的可寻址密文页并核算安全云端存储；第~\ref{sec:audit}~节推导公开闭包 $U(T)$ 与基于 BLS12-381 的公开聚合闭包审计（\textsf{PACA}，算法~\ref{alg:audit}）；第~\ref{sec:c3}~节结合受预算约束的 RS$(10,8)$ 密文保护，在统一认证口径下执行精确认证记录恢复（\textsf{AER}，算法~\ref{alg:recovery}）。
 
 \subsection{经全量成本确认的共享表示}\label{sec:c1}
-SDA-GGD 将非常量字段分组（常量仅存一次），在缩减序列化体量的同时保留页级区间几何。对总位宽为 $L_g$、含 $k$ 个基比特位置与 $M_g$ 个不同共享基的组 $G$，每条记录存 $b_g=\lceil\log_2 M_g\rceil$ 比特 BaseID 与 $(L_g-k)$ 比特偏差，组字典存全部共享基。对 $n$ 条记录，独立字节取整的组序列化成本为
+\textsf{CCG} 将非常量字段分组（常量仅存一次），在缩减序列化体量的同时保留页级区间几何。对总位宽为 $L_g$、含 $k$ 个基比特位置与 $M_g$ 个不同共享基的组 $G$，每条记录存 $b_g=\lceil\log_2 M_g\rceil$ 比特 BaseID 与 $(L_g-k)$ 比特偏差，组字典存全部共享基。对 $n$ 条记录，独立字节取整的组序列化成本为
 \begin{equation}\label{eq:cost}
 \begin{split}
 C(G)={}&C_{\mathrm{hdr}}(G,k)+\lceil M_gk/8\rceil+\lceil nb_g/8\rceil\\
@@ -184,68 +189,68 @@ C(G)={}&C_{\mathrm{hdr}}(G,k)+\lceil M_gk/8\rceil+\lceil nb_g/8\rceil\\
 
 \emph{组内配置。}$\operatorname{Config}(X,G)$ 按经验二元熵递增稳定排序组内比特（同熵保持拼接顺序），扫描前缀 $k=0,\ldots,L_g$ 直至 $M_g=n$。在依赖上限 $\rho\in(0,1]$ 下，记 $n_v$ 为共享基 $v$ 的记录数，满足 $R_{\mathrm{dep}}=\max_v n_v/n\leq\rho$ 即可行。配置器选序列化成本最低的可行前缀（同成本取小 $k$；无可行前缀则最小化 $R_{\mathrm{dep}}$），若 RAW 成本不高于所选配置则回退至 RAW。
 
-\emph{样本排序与全量确认。}算法~\ref{alg:grouping}~以单字段为初始活动组，基于固定样本 $I$ 的字节收益 $\widehat\Delta=C_m(G_a)+C_m(G_b)-C_m(G_a\mathbin{\|}G_b)$ 排序候选对（$\|$ 表示有序拼接）。合并前，$\operatorname{Config}(X,G_a\mathbin{\|}G_b)$ 在全量数据上重算序列化收益 $\Delta_{\mathrm{full}}=C(G_a)+C(G_b)-C(G_c;c)$ 与去头载荷收益 $\Delta_P$，仅当 $\Delta_{\mathrm{full}}>0$ 且 $\Delta_P>0$ 时接受。算法用 $J$ 记录已拒版本对、丢弃过期条目，并以 $d_{\max}=8$ 限制相对队首 $\operatorname{TopGain}(Q)$ 的重排延后。由于每次接受的合并严格降低 $C$ 与 $C_{\mathrm{pay}}$ 并使活动组数减一，从 $g_0$ 组出发至多合并 $g_0-1$ 次且必然终止；最终安全云端字节（式~\eqref{eq:cloud-cost}）另计加密封装、审计标签与清单。
+\emph{样本排序与全量确认。}在非常量字段集 $\mathcal F_{\rm nc}(\Sigma)$ 上，\textsf{CCG}（算法~\ref{alg:grouping}）先在固定样本 $I$ 上对候选拼接（$G_a\mathbin{\|}G_b$）排序以规避低收益对的全量扫描，再以全量序列化收益（$\Delta_{\mathrm{full}}>0$）与去头载荷收益（$\Delta_P>0$）双重确认，避免样本过拟合；版本化拒集 $J$ 与有界延后（$d_{\max}=8$）可防止刷新优先级时停滞。由于每次接受合并均严格降低 $C$ 与 $C_{\mathrm{pay}}$ 并使 $|\mathcal G|$ 减一，从 $g_0=|\mathcal F_{\rm nc}(\Sigma)|$ 出发至多合并 $g_0-1$ 次且必然终止；最终云端存储（式~\eqref{eq:cloud-cost}）另计 AEAD 封装、标签与清单。
 
-\begin{algorithm}[t]\centering\normalsize\setcounter{algline}{0}
-\caption{全量成本确认分组}\label{alg:grouping}
+\begin{algorithm}[t]\centering\small\setcounter{algline}{0}
+\caption{全量成本确认分组（\textsf{CCG}）}\label{alg:grouping}
 \begin{tabular}{@{}r@{\enspace} >{\raggedright\arraybackslash}p{.88\columnwidth}@{}}
-\multicolumn{2}{@{}p{\columnwidth}@{}}{\textbf{输入：}记录 $X$，模式 $\Sigma$，样本索引 $I$。}\\
-\multicolumn{2}{@{}p{\columnwidth}@{}}{\textbf{输出：}逻辑容器 $F$ 与公开布局 $\mathcal L$。}\\
-\al & $\mathcal G\gets$ 每个非常量字段构成一个组。\\
-\al & 在 $X$ 与 $X_I$ 上配置 $\mathcal G$；$J\gets\varnothing$。\\
-\al & $Q\gets$ 样本收益为正的组对；初始化 $d_e=0$。\\
+\multicolumn{2}{@{}p{\columnwidth}@{}}{\textbf{输入：}$X\in\mathcal R^n$，模式 $\Sigma$，样本 $I\subseteq[n]$，上限 $\rho\in(0,1]$，$d_{\max}$。}\\
+\multicolumn{2}{@{}p{\columnwidth}@{}}{\textbf{输出：}逻辑容器 $F$，公开布局 $\mathcal L$。}\\
+\al & $\mathcal G\gets\{\{f\}:f\in\mathcal F_{\rm nc}(\Sigma)\}$;\ $J\gets\varnothing$;\ $Q\gets\varnothing$;\ $\mathrm{ver}(G)\gets 0\ (\forall G\in\mathcal G)$.\\
+\al & $\forall G\in\mathcal G$: $c_G\gets\operatorname{Config}(X,G;\rho)$;\ $\widehat c_G\gets\operatorname{Config}(X_I,G;\rho)$.\\
+\al & $\forall\{G_a,G_b\}\subseteq\mathcal G\ (a<b)$: $\widehat\Delta\gets C_m(G_a)+C_m(G_b)-C_m(G_a\mathbin{\|}G_b)$;\\
+    & \hspace*{1em}\textbf{若} $\widehat\Delta>0$ \textbf{则} $e\gets(G_a,G_b,0,0)$;\ $d_e\gets 0$;\ $\operatorname{Push}(Q,(e,\widehat\Delta))$.\\
 \al & \textbf{当} $Q\neq\varnothing$ \textbf{时执行}\\
-\al & \hspace*{1em}$e=(G_a,G_b,\text{versions})\gets\operatorname{PopMax}(Q)$。\\
-\al & \hspace*{1em}\textbf{若} $e$ 过期或 $e\in J$，\textbf{继续}。\\
-\al & \hspace*{1em}$(\widehat\Delta,\widehat c)\gets\operatorname{SampleGain}(X_I,G_a,G_b)$。\\
-\al & \hspace*{1em}\textbf{若} $\widehat\Delta\leq0$，将 $e$ 加入 $J$；\textbf{继续}。\\
-\al & \hspace*{1em}\textbf{若} $\operatorname{TopGain}(Q)>\widehat\Delta$ 且 $d_e<d_{\max}$，\textbf{则}\\
-\al & \hspace*{2em}$d_e\gets d_e+1$；以 $\widehat\Delta$ 将 $e$ 重新入队；\textbf{继续}。\\
-\al & \hspace*{1em}\textbf{结束条件分支}\\
-\al & \hspace*{1em}$G_c\gets G_a\mathbin{\|}G_b$；$c\gets\operatorname{Config}(X,G_c)$。\\
-\al & \hspace*{1em}$\Delta_{\mathrm{full}}\gets C(G_a)+C(G_b)-C(G_c;c)$。\\
-\al & \hspace*{1em}$\Delta_P\gets C_{\mathrm{pay}}(G_a)+C_{\mathrm{pay}}(G_b)-C_{\mathrm{pay}}(G_c;c)$。\\
-\al & \hspace*{1em}\textbf{若} $\Delta_{\mathrm{full}}>0$ 且 $\Delta_P>0$，\textbf{则}\\
-\al & \hspace*{2em}用带有 $(c,\widehat c)$ 的 $G_c$ 替换 $\mathcal G$ 中的 $G_a,G_b$。\\
-\al & \hspace*{2em}使旧组条目失效；将收益为正的新组／存活组对入队。\\
-\al & \hspace*{1em}\textbf{否则}将 $e$ 加入 $J$。\\
-\al & \hspace*{1em}\textbf{结束条件分支}\\
-\al & \textbf{结束循环}\\
-\al & $(F,\mathcal L)\gets\operatorname{Serialize}(X,\Sigma,\mathcal G)$。\\
-\al & \textbf{返回} $(F,\mathcal L)$。\\\bottomrule
+\al & \hspace*{1em}$e=(G_a,G_b,v_a,v_b)\gets\operatorname{PopMax}(Q)$.\\
+\al & \hspace*{1em}\textbf{若} $G_a,G_b\notin\mathcal G \lor v_a\neq\mathrm{ver}(G_a) \lor v_b\neq\mathrm{ver}(G_b) \lor e\in J$ \textbf{则继续}.\\
+\al & \hspace*{1em}$(\widehat\Delta,\widehat c)\gets\operatorname{SampleGain}(X_I,G_a,G_b;\rho)$.\\
+\al & \hspace*{1em}\textbf{若} $\widehat\Delta\leq 0$ \textbf{则} $J\gets J\cup\{e\}$;\ \textbf{继续}.\\
+\al & \hspace*{1em}\textbf{若} $Q\neq\varnothing \land \operatorname{TopGain}(Q)>\widehat\Delta \land d_e<d_{\max}$ \textbf{则}\\
+\al & \hspace*{2em}$d_e\gets d_e+1$;\ $\operatorname{Push}(Q,(e,\widehat\Delta))$;\ \textbf{继续}.\\
+\al & \hspace*{1em}$G_c\gets G_a\mathbin{\|}G_b$;\ $c\gets\operatorname{Config}(X,G_c;\rho)$.\\
+\al & \hspace*{1em}$\Delta_{\rm full}\gets C(G_a)+C(G_b)-C(G_c;c)$;\ $\Delta_P\gets C_{\rm pay}(G_a)+C_{\rm pay}(G_b)-C_{\rm pay}(G_c;c)$.\\
+\al & \hspace*{1em}\textbf{若} $\Delta_{\rm full}>0 \land \Delta_P>0$ \textbf{则}\\
+\al & \hspace*{2em}$\mathcal G\gets(\mathcal G\setminus\{G_a,G_b\})\cup\{G_c\}$;\ $(c_{G_c},\widehat c_{G_c})\gets(c,\widehat c)$;\ $\mathrm{ver}(G_c)\gets\max(v_a,v_b)+1$.\\
+\al & \hspace*{2em}$\forall G'\in\mathcal G\setminus\{G_c\}$ 且 $\widehat\Delta'>0$: $\operatorname{Push}(Q,((G_c,G',\mathrm{ver}(G_c),\mathrm{ver}(G')),\widehat\Delta'))$.\\
+\al & \hspace*{1em}\textbf{否则} $J\gets J\cup\{e\}$.\\
+\al & \textbf{返回} $(F,\mathcal L)\gets\operatorname{Serialize}(X,\Sigma,\mathcal G,\{c_G\}_{G\in\mathcal G})$.\\\bottomrule
 \end{tabular}\end{algorithm}
 
-\subsection{页加密与认证布局}\label{sec:seal}
+\subsection{页封装与认证布局}\label{sec:seal}
 为将依赖几何与私有数值分离，公开布局 $\mathcal L$ 记录支撑式~\eqref{eq:phi}~的流偏移、位宽、模式、基比特位置、字典基数与记录数，私有解码头部、常量与编码流则留在 $F$ 的加密切片内。
 
-每次构建时（算法~\ref{alg:seal}），所有者抽取 256 比特批次标识 $b$ 与随机主秘密，通过 HKDF-SHA256（盐 $b$、上下文 \texttt{ARC/ENC/v1}）派生 $k_b$~\cite{RFC5869}，以 96 比特局部页索引 $N_p$ 为互异 nonce、规范关联数据 $A_p$（绑定协议、域、批次、页标识、编解码与明文长度）为 AAD，用 AES-256-GCM 封装每个至多 $P_0=4{,}068$ B 的切片~\cite{RFC5116}：
+每次构建时，\textsf{BST}（算法~\ref{alg:seal}）通过 HKDF-SHA256~\cite{RFC5869} 派生批次密钥，并以 AES-256-GCM~\cite{RFC5116} 封装各至多 $P_0=4{,}068$ B 的明文切片 $F_p$：
 \begin{equation}\label{eq:cipher}
-C_p=N_p\,\|\,\mathsf{Enc}_{k_b}(N_p,F_p,A_p).
+C_p=N_p\,\|\,\mathsf{Enc}_{k_b}(N_p,F_p,A_p),
 \end{equation}
-12 B nonce 与 16 B 标签使有效长度 $\ell(p)=|F_p|+28\leq4{,}096$ B（审计／修复的虚拟零填充不占存储），大小 $B_F>0$ 的容器共 $N=\lceil B_F/P_0\rceil$ 页、密文占 $B_{\rm cipher}=B_F+28N$ 字节。每页描述符 $d_p=(A_p,|C_p|,\mathsf{SHA256}(C_p))$ 绑定至审计标签；随后按页序序列化全部标签并用 Ed25519 签署承诺 $\{d_p\}$、$\mathcal L$、公开参数与 $\mathsf{SHA256}(B_\tau)$ 的规范清单 $M$，既无循环摘要依赖，又以 32 B 公钥和 $\mathsf{SHA256}(M)$ 作为客户端锚点。
+其中 12 B 页索引 nonce 与 16 B 标签使 $\ell(p)=|F_p|+28\leq4{,}096$ B（虚拟零填充不占存储），对 $B_F>0$ 共得 $N=\lceil B_F/P_0\rceil$ 页与 $B_{\rm cipher}=B_F+28N$ 字节。借助 $H_{\rm dig}=\mathsf{SHA256}$ 与 Ed25519，\textsf{BST} 将页描述符 $d_p$ 绑定至 $\tau_p$ 并在清单 $M$ 中无循环地承诺 $\{d_p\}$、$\mathcal L$、$\mathsf{pp}$ 与 $H_{\rm dig}(B_\tau)$，同时向客户端预置 $\mathsf{pin}_b=(pk_{{\rm sig},b},H_{\rm dig}(M))$。
 
-\begin{algorithm}[t]\centering\normalsize\setcounter{algline}{0}
-\caption{封装一个数据批次}\label{alg:seal}
+\emph{存储核算。}不含保护辅助文件时，安全云端存储为
+\begin{equation}\label{eq:cloud-cost}
+B_{\rm cloud}=B_{\rm cipher}+B_{\rm tags}+B_{\rm manifest},
+\end{equation}
+其中 $B_{\rm cipher}$ 含 AEAD 开销、$B_{\rm tags}=48N$，$B_{\rm manifest}$ 含公开参数；所有者私有状态与辅助保护文件另行核算。
+
+\begin{algorithm}[t]\centering\small\setcounter{algline}{0}
+\caption{批次封装与标签生成（\textsf{BST}）}\label{alg:seal}
 \begin{tabular}{@{}r@{\enspace} >{\raggedright\arraybackslash}p{.88\columnwidth}@{}}
-\multicolumn{2}{@{}p{\columnwidth}@{}}{\textbf{输入：}逻辑容器 $F$，公开布局 $\mathcal L$，所有者域。}\\
-\multicolumn{2}{@{}p{\columnwidth}@{}}{\textbf{输出：}密文对象、审计标签、签名清单与客户端可信锚点。}\\
-\al & 抽取新的批次 $b$ 与加密主秘密；派生 $k_b$。\\
-\al & 生成独立的审计秘密 $x$、公开参数 $\mathsf{pp}$ 与清单签名密钥。\\
-\al & \textbf{对每个}至多 4,068 B 的切片 $F_p$ \textbf{执行}\\
-\al & \hspace*{1em}$N_p\gets\operatorname{Encode}_{96}(p)$；构造关联数据 $A_p$。\\
-\al & \hspace*{1em}$C_p\gets N_p\|\mathsf{Enc}_{k_b}(N_p,F_p,A_p)$。\\
-\al & \hspace*{1em}$d_p\gets(A_p,|C_p|,\mathsf{SHA256}(C_p))$。\\
-\al & \hspace*{1em}$\tau_p\gets\operatorname{Tag}(x,\mathsf{pp},d_p,C_p)$。\\
-\al & \textbf{结束循环}\\
-\al & 按页索引递增顺序序列化标签，得到 $B_\tau$。\\
-\al & $M\gets\operatorname{Manifest}(b,\mathcal L,\{d_p\},\mathsf{pp},\mathsf{SHA256}(B_\tau))$。\\
-\al & 签署规范清单 $M$；预置签名公钥与 $\mathsf{SHA256}(M)$ 作为可信锚点。\\
-\al & 保留批次级私有编码状态与解密能力。\\
-\al & \textbf{返回} $\{C_p\},\{\tau_p\},M$、签名与可信锚点。\\\bottomrule
+\multicolumn{2}{@{}p{\columnwidth}@{}}{\textbf{输入：}逻辑容器 $F$，布局 $\mathcal L$，域 $\mathrm{dom}$，切片上限 $P_0{=}4{,}068$。}\\
+\multicolumn{2}{@{}p{\columnwidth}@{}}{\textbf{输出：}$\{C_p\}_{p=0}^{N-1}$，$\{\tau_p\}_{p=0}^{N-1}$，$(M,\sigma_M)$，客户端锚点 $\mathsf{pin}_b$。}\\
+\al & $b\xleftarrow{\$}\{0,1\}^{256}$;\ $k_m\xleftarrow{\$}\{0,1\}^{256}$;\ $k_b\gets\operatorname{HKDF\text{-}SHA256}(k_m,b,\texttt{ARC/ENC/v1})$.\\
+\al & $x\xleftarrow{\$}\mathbb F_q^*$;\ $Y\gets xg_2$;\ $\{u_j\gets H_{\mathbb G_1}(\mathsf{pp},j)\}_{j=1}^{s}$;\ $(sk_{\rm sig},pk_{\rm sig})\gets\operatorname{Sig.KeyGen}()$.\\
+\al & $N\gets\lceil |F|/P_0\rceil$;\ $\mathsf{pp}\gets(Y,\{u_j\}_{j=1}^{s})$.\\
+\al & \textbf{对} $p=0,\dots,N-1$ \textbf{执行}\\
+\al & \hspace*{1em}$F_p\gets F[pP_0:\min((p+1)P_0,|F|)]$;\ $N_p\gets\operatorname{Enc}_{96}(p)$.\\
+\al & \hspace*{1em}$A_p\gets(\mathrm{ver},\mathrm{dom},b,p,\mathrm{codec},|F_p|)$;\ $C_p\gets N_p\|\mathsf{Enc}_{k_b}(N_p,F_p,A_p)$.\\
+\al & \hspace*{1em}$d_p\gets(A_p,|C_p|,H_{\rm dig}(C_p))$;\ $(m_{p,1},\dots,m_{p,s})\gets\operatorname{Split}_{31}(\operatorname{Pad}_{31s}(C_p))$.\\
+\al & \hspace*{1em}$\tau_p\gets x\bigl(H(W_p)+\sum_{j=1}^{s}m_{p,j}u_j\bigr)\in\mathbb G_1$.\\
+\al & $B_\tau\gets\tau_0\|\cdots\|\tau_{N-1}$;\ $M\gets(b,\mathcal L,\{d_p\}_{p=0}^{N-1},\mathsf{pp},H_{\rm dig}(B_\tau))$.\\
+\al & $\sigma_M\gets\operatorname{Sig.Sign}_{sk_{\rm sig}}(M)$;\ $\mathsf{pin}_b\gets(pk_{\rm sig},H_{\rm dig}(M))$.\\
+\al & 本地保留 $(k_b,x,\mathrm{state}_b)$；\textbf{返回} $(\{C_p\},\{\tau_p\},M,\sigma_M,\mathsf{pin}_b)$。\\\bottomrule
 \end{tabular}\end{algorithm}
 
-\subsection{认证恢复闭包}\label{sec:c2}
-在 $\Phi_{\mathcal L}$ 下，令 $S$、$R_g(i)$、$V_g(i)$ 与 $L(i)$ 分别为覆盖私有结构元数据、记录 $i$ 在组 $g$ 的引用、偏差／RAW 及标签比特的页，$\mathcal P_g^{\rm dict}$ 为组 $g$ 的全部字典页（RAW 组为空）。单记录公开恢复闭包定义为
+\subsection{依赖闭包与公开聚合审计}\label{sec:c2}\label{sec:audit}
+\emph{认证恢复闭包。}在 $\Phi_{\mathcal L}$ 下，令 $S$、$R_g(i)$、$V_g(i)$ 与 $L(i)$ 分别为覆盖私有结构元数据、记录 $i$ 在组 $g$ 的引用、偏差／RAW 及标签比特的页，$\mathcal P_g^{\rm dict}$ 为组 $g$ 的全部字典页（RAW 组为空）。单记录公开恢复闭包定义为
 \begin{equation}\label{eq:closure}
 K(i)=S\cup L(i)\cup\bigcup_g
 \bigl(R_g(i)\cup V_g(i)\cup\mathcal P_g^{\rm dict}\bigr),
@@ -256,97 +261,108 @@ B_U=\sum_{p\in U(T)}\ell(p),\qquad
 B_N=\sum_{i\in T}\sum_{p\in K(i)}\ell(p).
 \end{equation}
 
-\subsection{基于新鲜挑战的公开聚合审计}\label{sec:audit}
-Public-Aggregate 验证绑定新鲜挑战的 $U(T)$ 线性响应（算法~\ref{alg:audit}）。每页 $C_p$ 虚拟零填充为 $s=133$ 个 31 B 小端扇区，在 BLS12-381 阶 $q$ 下满足 $m_{p,j}<2^{248}<q$（覆盖 nonce、密文与 AEAD 标签，由签名有效长度决定尾部截断）。沿用 Shacham--Waters 结构~\cite{ShachamWaters2013}，所有者选秘密 $x$、公开 $Y=xg_2$，在 $e:\mathbb G_1\times\mathbb G_2\to\mathbb G_T$ 下用域分离哈希到曲线~\cite{RFC9380} 生成的基点 $u_j$ 与描述符哈希 $H(W_p)$（绑定 $d_p$ 与参数指纹）计算标签：
+\emph{基于新鲜挑战的公开聚合审计。}\textsf{PACA}（算法~\ref{alg:audit}；第~\ref{sec:eval}~节对应 ARC-Public）在 BLS12-381（$e:\mathbb G_1\times\mathbb G_2\to\mathbb G_T$，阶 $q$）上验证 $U(T)$ 的线性响应。每页 $C_p$ 虚拟零填充为 $s=133$ 个 31 B 小端扇区（$m_{p,j}<2^{248}<q$，覆盖 nonce、密文与 AEAD 标签，由签名长度控制截断）。沿用 Shacham--Waters~\cite{ShachamWaters2013} 及域分离哈希到曲线基点 $u_j$~\cite{RFC9380}（排除单位元），结合绑定 $d_p$ 与 $\mathsf{fp}(\mathsf{pp})$ 的 $H(W_p)$，页标签满足
 \begin{equation}\label{eq:tag}
 \tau_p=x\left(H(W_p)+\sum_{j=1}^{s}m_{p,j}u_j\right).
 \end{equation}
-
-每批次审计中，验证者抽取 256 比特新鲜 nonce，将快照、参数、$T_b$、$U_b$、策略与会话绑定为规范挑战摘要，并通过 SHA-512（遇零重试）扩展出非零权重 $\nu_p\in\mathbb F_q^*$。CSP 读取唯一页 $p\in U$ 返回
+每批次中，\textsf{PACA} 用 SHA-512（遇零重试）从新鲜挑战上下文扩展非零权重 $\nu_p\in\mathbb F_q^*$，由 CSP 对唯一页 $p\in U$ 聚合返回
 \begin{equation}\label{eq:aggregate}
 \sigma=\sum_{p\in U}\nu_p\tau_p,\qquad
-\mu_j=\sum_{p\in U}\nu_pm_{p,j}\pmod q.
+\mu_j=\sum_{p\in U}\nu_pm_{p,j}\pmod q,
 \end{equation}
-经上下文、格式、点、子群及标量范围校验（排除单位元基点）后，验证者检验
+经格式、子群与标量范围校验后，验证者检验
 \begin{equation}\label{eq:pairing}
 e(\sigma,g_2)=e\left(\sum_{p\in U}\nu_pH(W_p)+\sum_j\mu_ju_j,Y\right).
 \end{equation}
 
-\begin{algorithm}[t]\centering\normalsize\setcounter{algline}{0}
-\caption{ARC-Audit 的公开闭包审计}\label{alg:audit}
+\begin{algorithm}[t]\centering\small\setcounter{algline}{0}
+\caption{公开聚合闭包审计（\textsf{PACA}）}\label{alg:audit}
 \begin{tabular}{@{}r@{\enspace} >{\raggedright\arraybackslash}p{.88\columnwidth}@{}}
-\multicolumn{2}{@{}p{\columnwidth}@{}}{\textbf{输入：}目标 $T$、对应的清单与可信锚点、公开审计参数。}\\
+\multicolumn{2}{@{}p{\columnwidth}@{}}{\textbf{输入：}目标 $T$，清单 $\{(M_b,\sigma_{M_b})\}$，锚点 $\{\mathsf{pin}_b=(pk_{{\rm sig},b},h_{M,b})\}$。}\\
 \multicolumn{2}{@{}p{\columnwidth}@{}}{\textbf{输出：}\texttt{ACCEPT} 或 \texttt{REJECT}。}\\
-\al & \textbf{若} $T=\varnothing$，\textbf{返回} \texttt{REJECT}。按不可变批次将 $T$ 划分为 $\{T_b\}$。\\
-\al & \textbf{对每个}涉及的批次 $b$ \textbf{执行}\\
-\al & \hspace*{1em}依据可信锚点认证清单，检查 $T_b$ 中的目标是否互异且在有效范围内，并验证公开参数。\\
-\al & \hspace*{1em}\textbf{若}验证失败，\textbf{返回} \texttt{REJECT}。\\
-\al & \hspace*{1em}$U_b\gets\operatorname{SortUnique}(\bigcup_{i\in T_b}K_{\mathcal L_b}(i))$。\\
-\al & \hspace*{1em}抽取新 nonce；绑定预期快照、请求、$T_b$ 与 $U_b$。\\
-\al & \hspace*{1em}对 $p\in U_b$ 派生 $\nu_p\in\mathbb F_q^*$；发送挑战并保留预期上下文。\\
-\al & \hspace*{1em}CSP 读取唯一的 $C_p$，并用 $p\in U_b$ 的 $\tau_p$ 按式~\eqref{eq:aggregate}~响应。\\
-\al & \hspace*{1em}验证者检查格式、上下文、编码与式~\eqref{eq:pairing}。\\
-\al & \hspace*{1em}\textbf{若}响应缺失或任一检查失败，\textbf{返回} \texttt{REJECT}。\\
-\al & \textbf{结束循环}\\
+\al & \textbf{若} $T=\varnothing$ \textbf{则返回} \texttt{REJECT}；划分 $T=\bigsqcup_{b\in\mathcal B_T}T_b$。\\
+\al & \textbf{对每个} $b\in\mathcal B_T$ \textbf{执行}\\
+\al & \hspace*{1em}\textit{// 验证者：清单认证与闭包规划}\\
+\al & \hspace*{1em}\textbf{若} $H_{\rm dig}(M_b)\neq h_{M,b} \lor \operatorname{Sig.Vrfy}_{pk_{{\rm sig},b}}(M_b,\sigma_{M_b})=0 \lor \neg\operatorname{Valid}(T_b,\mathsf{pp}_b)$ \textbf{则}\\
+    & \hspace*{2em}\textbf{返回} \texttt{REJECT}。\\
+\al & \hspace*{1em}$U_b\gets\operatorname{SortUnique}\!\bigl(\bigcup_{i\in T_b}(S_b\cup L_b(i)\cup\bigcup_g(R_{b,g}(i)\cup V_{b,g}(i)\cup\mathcal P_{b,g}^{\rm dict}))\bigr)$。\\
+\al & \hspace*{1em}$\eta_b\xleftarrow{\$}\{0,1\}^{256}$;\ $\mathsf{ctx}_b\gets H_{\rm dig}(h_{M,b}\|\mathsf{fp}(\mathsf{pp}_b)\|T_b\|U_b\|\mathrm{pol}\|\mathrm{sid}\|\eta_b)$。\\
+\al & \hspace*{1em}$\forall p\in U_b$: $\nu_p\gets\operatorname{Expand}_{\mathbb F_q^*}(\mathsf{ctx}_b,p)$；向 CSP 发送 $\mathsf{chal}_b=(b,T_b,U_b,\eta_b)$。\\
+\al & \hspace*{1em}\textit{// CSP：聚合证明生成}\\
+\al & \hspace*{1em}$\sigma_b\gets\sum_{p\in U_b}\nu_p\tau_p\in\mathbb G_1$;\ $\mu_{b,j}\gets\sum_{p\in U_b}\nu_pm_{p,j}\bmod q\ (\forall j\in[1,s])$。\\
+\al & \hspace*{1em}向验证者返回 $\pi_b=(\sigma_b,\boldsymbol\mu_b,\mathsf{ctx}'_b)$。\\
+\al & \hspace*{1em}\textit{// 验证者：编码校验与双线性配对验证}\\
+\al & \hspace*{1em}\textbf{若} $\mathsf{ctx}'_b\neq\mathsf{ctx}_b \lor \sigma_b\notin\mathbb G_1 \lor \exists j:\mu_{b,j}\notin[0,q)$ \textbf{则返回} \texttt{REJECT}。\\
+\al & \hspace*{1em}\textbf{若} $e(\sigma_b,g_2)\neq e\bigl(\sum_{p\in U_b}\nu_p H(W_p)+\sum_{j=1}^{s}\mu_{b,j}u_j,\,Y_b\bigr)$ \textbf{则返回} \texttt{REJECT}。\\
 \al & \textbf{返回} \texttt{ACCEPT}。\\\bottomrule
 \end{tabular}\end{algorithm}
 
-每批次聚合证明占 $4+2+48+133\cdot32=4{,}310$ B（跨 $b_T$ 批次共 $4{,}310b_T$ B；相同挑战下未聚合的逐页证明对 $u$ 页需 $4{,}318u$ B）。
+\emph{通信与计算开销。}每批次聚合证明占 $4+2+48+133\cdot32=4{,}310$ B（跨 $b_T$ 批次共 $4{,}310b_T$ B；相同挑战下未聚合的逐页证明对 $u$ 页需 $4{,}318u$ B）。对含 $N$ 页与 $u=|U(T)|$ 受挑战页的批次，闭包并集期望耗时 $O(\sum_{i\in T}|K(i)|)$、状态 $O(u)$；标签生成处理 $Ns$ 扇区，证明累加 $us$ 域乘积与 $u$ 加权标签，验证计算 $u$ 描述符哈希、$s$ 扇区基点项及两次配对（跨批次累加）。
 
-\subsection{精确认证记录恢复}\label{sec:c3}
-算法~\ref{alg:recovery}~按批次执行两阶段精确恢复（Exact），通过辅助函数 $\operatorname{VerifiedOpen}(p)$ 直接或经验证修复获取 $C_p$、核验描述符与摘要、执行 AEAD 解密，并在请求本地缓存已验密文与明文供复用。阶段 1 打开结构与引用页 $D_0(T)$ 以校验 BaseID 并推导 $D(T)$；阶段 2 仅补取 $D(T)\setminus\operatorname{dom}(\mathcal C)$ 中的其余依赖，核对私有格式与 $\mathcal L$ 一致后确定性解码 $\{\widehat r_i\}_{i\in T}$（任何失败返回 $\bot$）。Conservative 对照仅在第 3 行将 $D_0(T)$ 换为 $U(T)$，其余校验与解码完全一致。
+\subsection{精确认证记录恢复与预算保护}\label{sec:c3}\label{sec:protection}
+\emph{两阶段精确恢复。}\textsf{AER}（算法~\ref{alg:recovery}；第~\ref{sec:eval}~节对应 Exact 策略）按批次在阶段 1 认证结构与引用页以解析精确依赖 $D(T)$，在阶段 2 仅补取未缓存的剩余页，并通过 $\operatorname{VerifiedOpen}(p)$ 将已验页缓存在 $\mathcal C$ 中供请求内复用；Conservative 对照仅在阶段 1 将 $D_0(T)$ 替换为 $U(T)$，校验与解码规则完全一致。
 
-\begin{algorithm}[t]\centering\normalsize\setcounter{algline}{0}
-\caption{ARC-Audit 的精确认证记录恢复}\label{alg:recovery}
+\begin{algorithm}[t]\centering\small\setcounter{algline}{0}
+\caption{精确认证记录恢复（\textsf{AER}）}\label{alg:recovery}
 \begin{tabular}{@{}r@{\enspace} >{\raggedright\arraybackslash}p{.88\columnwidth}@{}}
-\multicolumn{2}{@{}p{\columnwidth}@{}}{\textbf{输入：}清单与可信锚点、解密能力、目标 $T$、云端获取接口。可选输入为签名辅助保护文件及其预置公钥和摘要。}\\
+\multicolumn{2}{@{}p{\columnwidth}@{}}{\textbf{输入：}$T$，密钥 $k_b$，$(M,\sigma_M,\mathsf{pin}_b)$，可选辅助文件 $(M_R,\sigma_R,\mathsf{pin}_R)$。}\\
 \multicolumn{2}{@{}p{\columnwidth}@{}}{\textbf{输出：}完整解码记录 $\{\widehat r_i\}_{i\in T}$ 或 $\bot$。}\\
-\al & 认证清单并验证 $T$。若提供辅助保护文件，依据其可信锚点认证该文件，并检查它与当前批次快照的绑定。\\
-\al & \textbf{若}验证失败，\textbf{返回} $\bot$。\\
-\al & $D_0(T)\gets S\cup\bigcup_{i\in T,g}R_g(i)$；$\mathcal C\gets\varnothing$。\\
-\al & \textbf{对每个} $p\in D_0(T)$ \textbf{执行}\\
-\al & \hspace*{1em}$\mathcal C[p]\gets\operatorname{VerifiedOpen}(p)$；失败则\textbf{返回} $\bot$。\\
-\al & \textbf{结束循环}\\
-\al & 解析已认证的私有结构与 BaseID。\\
-\al & \textbf{若}解析失败或任一 BaseID 越界，\textbf{返回} $\bot$。\\
-\al & 将目标偏差或 RAW 内容页、标签页及经校验的 BaseID 所指字典行覆盖的页并入 $D_0(T)$，得到 $D(T)$。\\
-\al & \textbf{对每个} $p\in D(T)\setminus\operatorname{dom}(\mathcal C)$ \textbf{执行}\\
-\al & \hspace*{1em}$\mathcal C[p]\gets\operatorname{VerifiedOpen}(p)$；失败则\textbf{返回} $\bot$。\\
-\al & \textbf{结束循环}\\
-\al & 检查私有格式与公开布局是否一致，并从 $\mathcal C$ 解码。\\
-\al & \textbf{若}格式不一致或无法完整解码，\textbf{返回} $\bot$。\\
-\al & \textbf{返回} $\{\widehat r_i\}_{i\in T}$。\\\bottomrule
+\al & \textbf{若} $T=\varnothing \lor H_{\rm dig}(M)\neq h_M \lor \operatorname{Sig.Vrfy}_{pk_{\rm sig}}(M,\sigma_M)=0$ \textbf{则返回} $\bot$。\\
+\al & \textbf{若} $M_R\neq\bot \land (H_{\rm dig}(M_R)\neq h_R \lor \operatorname{Sig.Vrfy}_{pk_R}(M_R,\sigma_R)=0 \lor M_R.\mathrm{snap}\neq h_M)$\\
+    & \hspace*{1em}\textbf{则返回} $\bot$。\\
+\al & \textit{// 阶段 1：认证引用并解析精确依赖}\\
+\al & $D_0(T)\gets S\cup\bigcup_{i\in T,g}R_g(i)$;\ $\mathcal C\gets\varnothing$。\\
+\al & \textbf{对每个} $p\in D_0(T)$: $F_p\gets\operatorname{VerifiedOpen}(p)$;\ \textbf{若} $F_p=\bot$ \textbf{返回} $\bot$;\ $\mathcal C[p]\gets F_p$。\\
+\al & 由 $\mathcal C$ 解析 $\{\mathrm{ID}_{i,g}\}_{i\in T,g}$;\ \textbf{若} $\exists(i,g):\mathrm{ID}_{i,g}\notin[0,M_g)$ \textbf{则返回} $\bot$。\\
+\al & $D(T)\gets D_0(T)\cup\bigcup_{i\in T}\bigl(L(i)\cup\bigcup_g(V_g(i)\cup\Phi_{\mathcal L}(L_{g,\mathrm{ID}_{i,g}}))\bigr)$。\\
+\al & \textit{// 阶段 2：补取剩余精确依赖页并解码}\\
+\al & \textbf{对每个} $p\in D(T)\setminus\operatorname{dom}(\mathcal C)$: $F_p\gets\operatorname{VerifiedOpen}(p)$;\ \textbf{若} $F_p=\bot$ \textbf{返回} $\bot$;\ $\mathcal C[p]\gets F_p$。\\
+\al & \textbf{若} $\neg\operatorname{CheckFraming}(\mathcal C,\mathcal L)$ \textbf{则返回} $\bot$；\textbf{返回} $\{\operatorname{Decode}_i(\mathcal C)\}_{i\in T}$。\\\midrule
+\multicolumn{2}{@{}p{\columnwidth}@{}}{\textbf{子过程} $\operatorname{VerifiedOpen}(p)$：}\\
+\al & 取 $C'_p$;\ \textbf{若} $C'_p=\bot \lor H_{\rm dig}(C'_p)\neq d_p.\mathrm{dig}$ \textbf{则}\hfill\textit{// RS$(10,8)$ 修复}\\
+\al & \hspace*{1em}\textbf{若} $M_R=\bot \lor p\notin\mathcal P_{\rm prot}$ \textbf{则返回} $\bot$。\\
+\al & \hspace*{1em}$J\gets\{q\in S(p):H_{\rm dig}(C'_q)=h_q\}\cup S_{\rm vz}(p)$;\ \textbf{若} $|J|<8$ \textbf{则返回} $\bot$。\\
+\al & \hspace*{1em}$\forall t\in[0,4096): d_t\gets G_J^{-1}c_{J,t}\ (\mathbb F_{256})$;\ $C'_p\gets\operatorname{Trunc}_{\ell(p)}(d^{(p)})$。\\
+\al & \textbf{若} $|C'_p|\neq\ell(p) \lor H_{\rm dig}(C'_p)\neq d_p.\mathrm{dig}$ \textbf{则返回} $\bot$。\\
+\al & 拆分 $C'_p=N'_p\|\widetilde C_p$;\ \textbf{若} $N'_p\neq\operatorname{Enc}_{96}(p)$ \textbf{则返回} $\bot$。\\
+\al & \textbf{返回} $\mathsf{Dec}_{k_b}(N'_p,\widetilde C_p,A_p)$。\hfill\textit{// AEAD 校验失败返回 $\bot$}\\\bottomrule
 \end{tabular}\end{algorithm}
 
-\subsection{受预算约束的密文保护}\label{sec:protection}
-GF$(256)$ 上的系统型 RS$(10,8)$ 辅助保护层将每 8 个密文页编成一条带并存 2 个 4,096 B 校验分片（保留原始密文、不足 4,096 B 虚拟零填充、不完整条带用声明虚拟零槽位）。校验覆盖含 nonce 与 AEAD 标签的完整密文，签名辅助文件绑定父快照、条带成员与校验摘要。
+\emph{受预算约束的 RS$(10,8)$ 密文保护。}GF$(256)$ 上的系统型 RS$(10,8)$ 辅助保护层将每 8 个密文页编成一条带并存 2 个 4,096 B 校验分片（保留原始密文、不足 4,096 B 虚拟零填充、不完整条带用声明虚拟零槽位）。校验覆盖含 nonce 与 AEAD 标签的完整密文，签名辅助文件绑定父快照、条带成员与校验摘要。
 
 在每批次预算比例 $\beta$ 下，保护排序（Dictionary、Uniform、FrequencyD）采用共同准入条带数 $s_R$，满足
 \begin{equation}\label{eq:budget}
 B_{\rm side,b}=8{,}192s_R+|M_R|+128\leq\left\lfloor\beta B_{\rm cipher,b}\right\rfloor,
 \end{equation}
-其中 $|M_R|$ 为辅助清单字节数，128 B 计入签名、公钥与摘要锚点。$\operatorname{VerifiedOpen}$ 遇原始页缺失时，按摘要认证条带内可用分片并计入声明虚拟零槽位，集齐任意 8 个互异有效槽位即以 RS$(10,8)$ 重建，截断至 $\ell(p)$ 并依次通过原 SHA-256 摘要与 AEAD 认证后入缓存。
-
-\subsection{计算与存储核算}\label{sec:accounting}
-对含 $N$ 页与 $u=|U(T)|$ 受挑战页的批次，闭包并集期望耗时 $O(\sum_{i\in T}|K(i)|)$、状态 $O(u)$；标签生成处理 $Ns$ 扇区，证明累加 $us$ 域乘积与 $u$ 加权标签，验证计算 $u$ 描述符哈希、$s$ 扇区基点项及两次配对（跨批次累加）。不含保护辅助文件时，安全云端存储为
-\begin{equation}\label{eq:cloud-cost}
-B_{\rm cloud}=B_{\rm cipher}+B_{\rm tags}+B_{\rm manifest},
-\end{equation}
-其中 $B_{\rm cipher}=B_F+28N$（AEAD 开销）、$B_{\rm tags}=48N$，$B_{\rm manifest}$ 含公开参数；所有者私有状态与辅助保护文件另行核算。
+其中 $|M_R|$ 为辅助清单字节数，128 B 计入签名、公钥与摘要锚点，$S_{\rm vz}(p)$ 为页 $p$ 所在条带声明的虚拟零槽位集合。如算法~\ref{alg:recovery}~中 $\operatorname{VerifiedOpen}(p)$ 所示，修复页与直取页须通过完全相同的长度、SHA-256 摘要、nonce 与 AEAD 校验后方可入缓存。
 
 \section{安全性与可恢复性分析}\label{sec:security}
 在第~\ref{sec:model}~节模型下，记 $C_p$ 与 $F_p$ 为预期快照中页 $p$ 的真实密文与明文切片。
 
-\subsection{表示正确性与闭包覆盖}\label{sec:representation-proof}\label{sec:closure-proof}
+\subsection{正确性、闭包覆盖与可恢复性}\label{sec:representation-proof}\label{sec:closure-proof}\label{sec:recovery-condition}
 \begin{proposition}{正确解码与闭包覆盖}\label{prop:representation}\label{prop:closure}
 对规范构建的批次，原始依赖页足以解码目标记录，且对任意有效目标集 $T$ 有 $D(T)\subseteq U(T)$。
 \end{proposition}
 \begin{claimproof}
-对记录 $i$ 的 GD 组 $g$（基比特位置 $I_g$、补集 $J_g$），编码满足 $x_{i,g}[I_g]=B_{g,\mathrm{ID}_{i,g}}$ 与 $x_{i,g}[J_g]=d_{i,g}$；按互补位置还原、反缩放并解码 RAW、常量、时间与标签即确定性得 $r_i$。此外，引用字典行区间满足 $L_{g,\mathrm{ID}_{i,g}}\subseteq L_g^{\mathrm{dict}}$，故 $\Phi_{\mathcal L}(L_{g,\mathrm{ID}_{i,g}})\subseteq\Phi_{\mathcal L}(L_g^{\mathrm{dict}})$；两类策略覆盖相同的结构、引用、局部数据与标签页，对组与目标取并得 $\mathcal D_{\mathcal L}(i)\subseteq K_{\mathcal L}(i)$ 及 $D(T)\subseteq U(T)$。
+对记录 $i$ 的 GD 组 $g$（基比特位置 $I_g$、补集 $J_g$），记其拼接比特串为 $x_{i,g}$、BaseID 为 $\mathrm{ID}_{i,g}$、对应字典基为 $B_{g,\mathrm{ID}_{i,g}}$、偏差为 $d_{i,g}$，编码满足 $x_{i,g}[I_g]=B_{g,\mathrm{ID}_{i,g}}$ 与 $x_{i,g}[J_g]=d_{i,g}$；按互补位置还原、反缩放并解码 RAW、常量、时间与标签即确定性得 $r_i$。此外，所引用字典行区间 $L_{g,\mathrm{ID}_{i,g}}$ 包含于组 $g$ 完整字典比特区间 $L_g^{\mathrm{dict}}$ 内，故 $\Phi_{\mathcal L}(L_{g,\mathrm{ID}_{i,g}})\subseteq\Phi_{\mathcal L}(L_g^{\mathrm{dict}})$；两类策略覆盖相同的结构、引用、局部数据与标签页，对组与目标取并得 $\mathcal D_{\mathcal L}(i)\subseteq K_{\mathcal L}(i)$ 及 $D(T)\subseteq U(T)$。
 \end{claimproof}
 
-\subsection{认证绑定与返回记录真实性}\label{sec:binding}\label{sec:conditional}
-令 $\mathsf{BadSig}$ 表示一个所有者此前未签署的规范消息在可信公钥下通过签名验证。令 $\mathsf{BadDig}$ 表示被接受的清单、页或受摘要约束的辅助保护对象与原承诺字节不同，却具有相同摘要。验证者按可信锚点选择主清单，并核对辅助保护文件与父快照的绑定。若部署指定某一保护布局，则还须核对该布局的预期身份。
+\emph{条件恢复与依赖选择。}固定认证保护布局，令 $\mathcal A_0$ 为可直接取得的真实原始页，$\mathcal P_{\rm prot}$ 为受保护页，$S(p)$ 为 $p$ 所在条带的 10 个槽位，$\mathcal V$ 为可用认证槽位（含声明虚拟零槽位），定义 $\mathcal A_{\rm eff}=\mathcal A_0\cup\{p\in\mathcal P_{\rm prot}:|S(p)\cap\mathcal V|\geq8\}$。
+
+\begin{proposition}{充分恢复条件}\label{prop:recovery}
+若元数据真实、解密密钥正确且
+\begin{equation}\label{eq:recovery-condition}
+D(T)\subseteq\mathcal A_{\rm eff},
+\end{equation}
+则 Exact 恢复成功并返回规范化记录 $\mathbf r_T$。
+\end{proposition}
+\begin{claimproof}
+在系统型 RS$(10,8)$ 生成矩阵 $G\in\mathbb F_{256}^{10\times8}$ 下，任意 8 个互异真实槽位 $J$ 对应的子阵 $G_J$ 可逆；对每个字节偏移 $t$，记 $d_t\in\mathbb F_{256}^{8}$ 与 $c_{J,t}\in\mathbb F_{256}^{8}$ 分别为条带内 8 个原始页字节与 8 个可用槽位字节，则 $d_t=G_J^{-1}c_{J,t}$ 还原每个原始字节偏移 $t$；截断至 $\ell(p)$、核验摘要并 AEAD 解密即对所有 $p\in\mathcal A_{\rm eff}$ 取得 $F_p$。因 $D_0(T)\subseteq D(T)\subseteq\mathcal A_{\rm eff}$，两阶段依次打开 $D_0(T)$ 与 $D(T)$ 其余页，由命题~\ref{prop:representation}~得 $\widehat{\mathbf r}_T=\operatorname{Decode}_T((F_p)_{p\in D(T)})=\mathbf r_T$。
+\end{claimproof}
+由 $D(T)\subseteq U(T)$ 可知 $U(T)\subseteq\mathcal A_{\rm eff}\Rightarrow D(T)\subseteq\mathcal A_{\rm eff}$；当 $D(T)$ 全部有效可用而 $U(T)\setminus D(T)$ 中存在丢失的未引用字典页时，Exact 仍可恢复而 Conservative 失败。
+
+\subsection{记录真实性与内容保密性}\label{sec:binding}\label{sec:conditional}\label{sec:confidentiality}
+\emph{认证绑定与返回记录真实性。}记 $\mathrm{Sig}$ 与 $H_{\rm dig}$ 分别为清单签名方案（Ed25519）与承诺哈希函数（SHA-256）。令 $\mathsf{BadSig}$ 表示一个所有者此前未签署的规范消息在可信公钥下通过签名验证。令 $\mathsf{BadDig}$ 表示被接受的清单、页或受摘要约束的辅助保护对象与原承诺字节不同，却具有相同摘要。恢复者按可信锚点选择主清单，并核对辅助保护文件与父快照的绑定。若部署指定某一保护布局，则还须核对该布局的预期身份。
 
 \begin{proposition}{返回记录真实性}\label{prop:record-auth}
 令 $\mathsf{WrongRec}$ 表示恢复接口返回成功，但至少一条记录不同于预期快照中的规范化原值。对任意概率多项式时间对手，存在签名伪造归约 $\mathcal B_{\rm sig}$ 与哈希碰撞归约 $\mathcal B_{\rm dig}$，使
@@ -360,7 +376,7 @@ B_{\rm cloud}=B_{\rm cipher}+B_{\rm tags}+B_{\rm manifest},
 \end{equation}
 \end{proposition}
 \begin{claimproof}
-令 $\mathsf{Good}=\neg(\mathsf{BadSig}\lor\mathsf{BadDig})$。直接获取和 RS 修复的候选页 $C'_p$ 通过身份、长度与上下文检查后，均须满足主清单承诺的页摘要。在 $\mathsf{Good}$ 下，
+令 $\mathsf{Good}=\neg(\mathsf{BadSig}\lor\mathsf{BadDig})$，并记 $\operatorname{Open}_{k_b,N_p,A_p}$ 为 $(k_b,N_p,A_p)$ 下的 AEAD 认证解密。直接获取和 RS 修复的候选页 $C'_p$ 通过身份、长度与上下文检查后，均须满足主清单承诺的页摘要。在 $\mathsf{Good}$ 下，
 \begin{equation}
 \begin{aligned}
 H_{\rm dig}(C'_p)=H_{\rm dig}(C_p)&\ \Longrightarrow\ C'_p=C_p\\
@@ -368,7 +384,7 @@ H_{\rm dig}(C'_p)=H_{\rm dig}(C_p)&\ \Longrightarrow\ C'_p=C_p\\
 \operatorname{Open}_{k_b,N_p,A_p}(C'_p)=F_p.
 \end{aligned}
 \end{equation}
-第一阶段打开原始引用页，由真实 BaseID 确定 $\widehat D(T)=D(T)$。第二阶段对其余依赖页使用同一接受规则，故依命题~\ref{prop:representation}，
+第一阶段打开原始引用页，由真实 BaseID 解析出依赖集 $\widehat D(T)=D(T)$。第二阶段对其余依赖页使用同一接受规则；记 $\mathsf{RecAccept}$ 为恢复接受事件、$\mathbf r_T$ 与 $\widehat{\mathbf r}_T$ 为目标集 $T$ 的规范与恢复记录元组、$\operatorname{Decode}_T$ 为确定性解码器，依命题~\ref{prop:representation}，
 \begin{equation}
 \begin{aligned}
 \mathsf{Good}\land\mathsf{RecAccept}
@@ -381,13 +397,12 @@ H_{\rm dig}(C'_p)=H_{\rm dig}(C_p)&\ \Longrightarrow\ C'_p=C_p\\
 因此 $\mathsf{WrongRec}\subseteq\mathsf{BadSig}\cup\mathsf{BadDig}$。签名归约输出首个被接受的新消息及其有效签名，摘要归约输出首对通过承诺检查的同摘要异字节对象。对两事件取联合界即得式~\eqref{eq:record-auth}。多所有者情形对相关签名公钥分别取界。
 \end{claimproof}
 
-\subsection{公开视图下的内容保密性}\label{sec:confidentiality}
-在公开视图实验中，对手提交满足 $\mathsf{Leak}(X_0)=\mathsf{Leak}(X_1)$ 的两组规范化输入。给定相同的公开构建选择，$\mathsf{Leak}$ 包含页数、页长度、关联数据、公开布局、字典基数及可见的保护布局。挑战者随机选择一个输入完成封装，发布公开存储状态，并回答对手自适应发起的公开审计查询。对手按输出区分两个输入分支，其优势记为两分支中输出 $1$ 的概率之差的绝对值。若部署还公开由私有 BaseID 决定的授权恢复访问轨迹，则该轨迹须纳入相应部署的泄漏定义。
+\emph{公开视图下的内容保密性。}在公开视图实验中，对手提交满足 $\mathsf{Leak}(X_0)=\mathsf{Leak}(X_1)$ 的两组规范化输入。给定相同的公开构建选择，$\mathsf{Leak}$ 包含页数、页长度、关联数据、公开布局、字典基数及可见的保护布局。挑战者随机选择一个输入完成封装，发布公开存储状态，并回答对手自适应发起的公开审计查询。对手按输出区分两个输入分支，其优势记为两分支中输出 $1$ 的概率之差的绝对值。若部署还公开由私有 BaseID 决定的授权恢复访问轨迹，则该轨迹须纳入相应部署的泄漏定义。
 
 \begin{proposition}{等泄漏内容保密性}\label{prop:confidentiality}
-若批次密钥派生输出与独立随机密钥不可区分，且 AEAD 满足尊重 nonce 的多消息保密性，则对任意概率多项式时间公开观察者 $\mathcal A$，
+若批次密钥派生输出与独立随机密钥不可区分，且 AEAD 满足尊重 nonce 的多消息保密性，则对任意概率多项式时间公开观察者 $\mathcal E$，
 \begin{equation}
-\operatorname{Adv}^{\rm priv}_{\rm ARC}(\mathcal A)
+\operatorname{Adv}^{\rm priv}_{\rm ARC}(\mathcal E)
 \leq 2\varepsilon_{\rm KDF}+\sum_{b=1}^{B}\varepsilon_{{\rm AEAD},b}.
 \end{equation}
 其中 $\varepsilon_{\rm KDF}$ 界定在固定的输入分支中替换全部 $B$ 个批次密钥的优势，$\varepsilon_{{\rm AEAD},b}$ 界定批次 $b$ 的多消息加密区分优势。
@@ -405,7 +420,7 @@ H_{\rm dig}(C'_p)=H_{\rm dig}(C_p)&\ \Longrightarrow\ C'_p=C_p\\
 每次替换使用等长的页明文对和相同的关联数据。同一批次密钥下，各页以不同的局部页索引生成互异的 nonce。给定挑战密文和公开布局，模拟器用独立生成的签名密钥与审计密钥计算摘要、标签和签名，并根据密文生成校验分片。由于所选页由公开布局与请求策略决定，模拟器也能直接计算对应的密文扇区组合和聚合标签，从而回答自适应审计查询。对相邻实验的区分优势求和即得结论。
 \end{claimproof}
 
-\subsection{公开聚合审计的正确性与响应真实性}\label{sec:audit-scope}
+\subsection{公开聚合审计的正确性与可靠性}\label{sec:audit-scope}
 验证者从认证布局计算所选页集合 $U$，并保留绑定预期快照、审计参数、目标、所选页、策略、会话与新鲜 nonce 的挑战上下文。系数 $\nu_p$ 按方案规定从该上下文派生。响应通过格式、维度、标量范围、曲线点及子群检查后进入配对验证。聚合标签允许表示群单位元，其接受仍取决于配对等式。
 
 \emph{正确性。}令 $(\sigma^\star,\boldsymbol\mu^\star)$ 为给定挑战的诚实响应，代入式~\eqref{eq:tag}~与式~\eqref{eq:aggregate}~得
@@ -419,14 +434,14 @@ H_{\rm dig}(C'_p)=H_{\rm dig}(C_p)&\ \Longrightarrow\ C'_p=C_p\\
 \end{equation}
 由 $Y=xg_2$ 和双线性得到式~\eqref{eq:pairing}。由于每个 31 B 扇区的整数值小于 $2^{248}<q$，结合签名描述符中的有效长度，扇区向量唯一确定完整密文字节。
 
-\emph{安全实验。}所有者先诚实封装批次，再向对手发布密文、标签、清单和公开参数。对手随后可进行多次自适应审计交互。当任一挑战的响应满足下式时，对手获胜：
+\emph{安全实验。}所有者先诚实封装批次，再向对手发布密文、标签、清单和公开参数。记 $\mathsf{Verify}\in\{0,1\}$ 为验证者对挑战响应的接受输出；对手随后可进行多次自适应审计交互，当任一挑战的响应满足下式时获胜：
 \begin{equation}\label{eq:bad-audit}
 \mathsf{BadAudit}
 =\{\mathsf{Verify}=1\land\boldsymbol\mu\ne\boldsymbol\mu^\star\}.
 \end{equation}
 
 \begin{proposition}{选定集合响应真实性}\label{prop:audit}
-设 $e$ 为素数阶 Type-3 配对，$x$ 为均匀非零标量，$P$ 为 $\mathbb G_1$ 中均匀非零群元素。假设给定 $(g_1,g_2,P,X_1=xg_1,X_2=xg_2)$ 时计算 $xP$ 是困难的。将基点派生与描述符哈希建模为域分离的随机预言机。在验证者使用预期签名快照、基点派生输入互异且描述符哈希输入唯一绑定各承诺页的条件下，单批次安全实验中的 $\Pr[\mathsf{BadAudit}]$ 可忽略。
+设 $e:\mathbb G_1\times\mathbb G_2\to\mathbb G_T$ 为生成元分别为 $g_1\in\mathbb G_1,g_2\in\mathbb G_2$ 的素数阶 Type-3 配对，$x$ 为均匀非零标量，$P$ 为 $\mathbb G_1$ 中均匀非零群元素。假设给定 $(g_1,g_2,P,X_1=xg_1,X_2=xg_2)$ 时计算 $xP$ 是困难的。将基点派生与描述符哈希建模为域分离的随机预言机。在验证者使用预期签名快照、基点派生输入互异且描述符哈希输入唯一绑定各承诺页的条件下，单批次安全实验中的 $\Pr[\mathsf{BadAudit}]$ 可忽略。
 \end{proposition}
 \begin{claimproof}
 归约令 $Y=X_2$，独立采样 $a_j,b_j,r_p\in\mathbb F_q$，设置
@@ -458,84 +473,59 @@ xP=\gamma^{-1}(\sigma-\sigma^\star-\eta X_1).
 故若固定真实元数据的实验中对手以概率 $\varepsilon$ 获胜，归约至少以概率 $(1-1/q)\varepsilon$ 求解上述计算问题。实际协议的错误接受概率可由该实验的获胜概率与元数据绑定失败概率之和界定。各批次使用独立审计密钥时，对相关批次取联合界。
 \end{claimproof}
 
-\subsection{条件恢复与依赖选择}\label{sec:recovery-condition}
-固定认证保护布局，令 $\mathcal A_0$ 为可直接取得的真实原始页，$\mathcal P_{\rm prot}$ 为受保护页，$S(p)$ 为 $p$ 所在条带的 10 个槽位，$\mathcal V$ 为可用认证槽位（含声明虚拟零槽位），定义 $\mathcal A_{\rm eff}=\mathcal A_0\cup\{p\in\mathcal P_{\rm prot}:|S(p)\cap\mathcal V|\geq8\}$。
-
-\begin{proposition}{充分恢复条件}\label{prop:recovery}
-若元数据真实、解密密钥正确且
-\begin{equation}\label{eq:recovery-condition}
-D(T)\subseteq\mathcal A_{\rm eff},
-\end{equation}
-则 Exact 恢复成功并返回规范化记录 $\mathbf r_T$。
-\end{proposition}
-\begin{claimproof}
-在系统型 RS$(10,8)$ 生成矩阵 $G\in\mathbb F_{256}^{10\times8}$ 下，任意 8 个互异真实槽位 $J$ 对应的子阵 $G_J$ 可逆，故 $d_t=G_J^{-1}c_{J,t}$ 还原每个字节偏移 $t$；截断至 $\ell(p)$、核验摘要并 AEAD 解密即对所有 $p\in\mathcal A_{\rm eff}$ 取得 $F_p$。因 $D_0(T)\subseteq D(T)\subseteq\mathcal A_{\rm eff}$，两阶段依次打开 $D_0(T)$ 与 $D(T)$ 其余页，由命题~\ref{prop:representation}~得 $\widehat{\mathbf r}_T=\operatorname{Decode}_T((F_p)_{p\in D(T)})=\mathbf r_T$。
-\end{claimproof}
-由 $D(T)\subseteq U(T)$ 可知 $U(T)\subseteq\mathcal A_{\rm eff}\Rightarrow D(T)\subseteq\mathcal A_{\rm eff}$；当 $D(T)$ 全部有效可用而 $U(T)\setminus D(T)$ 中存在丢失的未引用字典页时，Exact 仍可恢复而 Conservative 失败。
-
 \section{实验评估}\label{sec:eval}
 % WSL figure data: results/route_a_secure/dual_hai_20261008_v3/{reduced (C1),full (C2,C3)}; deliverables/paper_C1_reduced_C2C3_full_20261009/results/summary.json.
-本文围绕共享编码（RQ1）、公开聚合审计（RQ2）与认证记录恢复（RQ3）三项核心能力展开评估，表~\ref{tab:scope}~汇总了各实验的工作负载与观测规模。
+本文按第~\ref{sec:design}~节四项算法与实验的对应关系展开评估：\textsf{CCG}+\textsf{BST} 共享编码与封装（RQ1）、\textsf{PACA} 无密钥公开聚合审计（RQ2）、含 \textsf{VerifiedOpen} 的 \textsf{AER} 预算约束精确恢复（RQ3），以及串联 \textsf{CCG}+\textsf{BST}、\textsf{PACA} 与 \textsf{AER} 的六阶段端到端全生命周期验证（RQ4）。
 
 \subsection{实验设置}
 \emph{数据集与原型实现。}本文在 HAI 21.03 工业控制数据集~\cite{Shin2021HAI}~的 \texttt{train1}（216,001 条记录，3 个日批次）与 \texttt{train2}（226,801 条记录，4 个日批次）上评估 ARC-Audit，每条记录含 84 个精确十进制规范化列（时间戳、79 个过程字段与 4 个攻击指示字段），各日批次独立封装；下文成对数值均按 \texttt{train1}/\texttt{train2} 顺序给出。原型基于 Python 3.10（NumPy、\texttt{cryptography}、\texttt{py-ecc}）实现 AES-256-GCM、Ed25519、BLS12-381 整页认证器与密文 RS$(10,8)$，并辅以原生 Rust \texttt{blst}（v0.3.17）BLS12-381 微基准测试。所报请求耗时覆盖已初始化上下文中的在线依赖规划与协议执行，不含输入准备与独立规范化一致性核验。
 
-\begin{table}[t]\centering\small
-\caption{评估工作负载}\label{tab:scope}
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{.24\columnwidth}>{\raggedright\arraybackslash}p{.40\columnwidth}@{}}\toprule
-评估范围 & 各数据段记录数 & 对照与观测规模\\\midrule
-RQ1（编码） & 216,001 / 226,801 & 6 种方法含 GreedyGD 与 EntroGD（84 次日构建 + 16 次窗口核验）\\
-RQ2（内部） & 216,001 / 226,801 & 3 个目标规模、3 个案例、3 种接口（54 次请求）\\
-RQ2（外部） & 216,001 / 226,801 & FiDD、MPA、Miao、ARC-Indexed（72 次请求+28 次初始化）\\
-RQ3（内部） & 216,001 / 226,801 & 5 个布局、3 个丢失率、50 个案例、8 组对照（12,000 个结果）\\
-RQ3（外部） & 216,001 / 226,801 & TREAT、RepEC-Core、Li2024（4,500 个故障结果）\\
-RQ3（预算 $\beta$） & 216,001 / 226,801 & 4 档预算、5 布局、2 失页率、4 对照（16,000 个结果）\\
-RQ3（无故障） & 同 RQ3 & 30 个案例、1 个布局、8 组内部+3 组外部（660 个结果）\\\bottomrule
-\end{tabular}\end{table}
+\emph{对照基线与指标。}RQ1 在全部七个自然日批次（另附 21,600 行的 6 小时全窗核验）上对比 \textsf{CCG}（算法~\ref{alg:grouping}，配合 \textsf{BST} 封装；抽样排序 $\min(50{,}000,n)$ 行，$\rho{=}1$）与按字段独立 GD（Per-field-GD）、Block-CZ-256（256 行分块，Zstd-3）、RAW 及已发表的 GreedyGD~\cite{Hurst2024GreedyGD} 与 EntroGD~\cite{Zhao2026EntroGD}，在统一封装下报告每批两次构建中位数的安全云端存储（密文、标签与清单）、所有者私有状态及端到端构建时间。六种方法共完成 84 次日批次构建，另做 16 次窗口构建。
 
-\emph{对照基线与指标。}RQ1 在全部七个自然日批次（另附 21,600 行 6 小时全窗核验）上对比 SDA-GGD（抽样排序 $\min(50{,}000,n)$ 行，$\rho{=}1$）与 Per-field-GD、Block-CZ-256（256 行分块，Zstd-3）、RAW 及已发表的 GreedyGD~\cite{Hurst2024GreedyGD} 与 EntroGD~\cite{Zhao2026EntroGD}，在统一封装下报告每批两次构建中位数的安全云端存储（密文、标签与清单）、所有者私有状态及端到端构建时间。RQ2 在 $r\in\{1,16,256\}$ 上每点测试 3 组匹配目标，内部对比 Public-Aggregate、授权解析引用的 Owner-MinRef 与 Public-Download，并在同一 \texttt{py-ecc} BLS12-381 后端及独立物理核上对标 FiDD~\cite{Huang2026FiDD}（Type-III 配对）、MPA~\cite{Xu2026MPA}（单副本 KZG+Merkle）、Miao~\cite{Miao2025}（按关键词批量配对）的静态组件适配器及精确集参考线 \texttt{ARC-Indexed}；外部方案所需的所有者精确依赖目录单独核算。RQ3 在 RS$(10,8)$ 与 10\% 密文预算（$\beta{=}0.10$）下交叉评估 Exact／Conservative 策略与 Dictionary、Uniform、FrequencyD（按不重叠前缀参考记录排序）、NoEC 四种布局，并同步对比全覆盖 ARC-Audit（$\beta{=}0.30$，$1.26\times$）及 TREAT~\cite{Taurone2024TREAT}（4-of-5 RLNC，$1.29\times$）、RepEC-Core~\cite{Zuo2022RepECPlus}（$1.59$--$1.60\times$）与 Li2024~\cite{Li2024TNSE}（Cauchy 斜坡秘密共享，$2.18\times$）的原生冗余适配器，显式报告实际存储倍率。
+RQ2 在 $r\in\{1,16,256\}$ 上每点测试 3 组匹配目标，内部对比无密钥 \texttt{ARC-Public}（\textsf{PACA}，算法~\ref{alg:audit}）、授权解析引用的 \texttt{Owner-MinRef} 与 Public-Download，并在同一 \texttt{py-ecc} BLS12-381 后端及独立物理核上对标 FiDD~\cite{Huang2026FiDD}（Type-III 配对）、MPA~\cite{Xu2026MPA}（单副本 KZG+Merkle）、SearchAudit~\cite{Miao2025}（按关键词批量配对）的静态组件适配器及精确集参考线 \texttt{ARC-Indexed}；外部方案所需的所有者精确依赖目录单独核算。两个数据段共执行 54 次内部请求；外部对比另执行 72 次请求和 28 次初始化。
 
-\emph{擦除模型与统计口径。}RQ3 在每段 5 个保护布局、名义失页率 $\alpha\in\{0.001,0.01,0.05\}$ 下每布局抽取 50 个匹配单记录案例（每点 $N{=}250$）。每个案例从原始页与校验槽位并集中无放回抽取 $\lceil\alpha N_{\mathrm{fault}}\rceil$ 个擦除槽位（\texttt{train1} 上 $N_{\mathrm{fault}}{=}5{,}000$，\texttt{train2} 上 $4{,}765$）。恢复成功率报告逐点 95\% Wilson 置信区间，耗时报告成功故障请求的中位数，并另附每组对照 30 次无故障核验。
+RQ3 在 RS$(10,8)$ 与 10\% 密文预算（$\beta{=}0.10$）下交叉评估 \textsf{AER}（Exact，算法~\ref{alg:recovery}）／Conservative 策略与 Dictionary、Uniform、FrequencyD（按不重叠前缀参考记录排序）、NoEC 四种布局，并同步对比全覆盖 ARC-Audit（$\beta{=}0.30$，$1.26\times$）及 TREAT~\cite{Taurone2024TREAT}（4-of-5 随机线性网络编码 RLNC，$1.29\times$）、RepEC+~\cite{Zuo2022RepECPlus}（采用其复制与 RS 纠删码核心适配器，不含历史多快照增量选择 HDS 与集群网络拓扑调度，$1.59$--$1.60\times$）与 RampDedup~\cite{Li2024TNSE}（Cauchy 斜坡秘密共享，$2.18\times$）的原生冗余适配器，显式报告实际存储倍率。每个数据段在每个丢失率下使用 250 个匹配故障案例（5 个随机布局，每布局 50 例）。三档丢失率下，8 组内部对照产生 12,000 个结果，3 组外部对照产生 4,500 个结果；另通过跨 $\beta$ 辅助预算评估选取 $\beta{=}0.10$ 基准上限与 $\beta{=}0.30$ 全覆盖配置。无故障测试在每个数据段用一个布局和 30 个案例评估全部 11 组对照，共 660 个结果。
+
+\emph{擦除模型与统计口径。}RQ3 在每段 5 个保护布局、名义失页率 $\alpha\in\{0.001,0.01,0.05\}$ 下每布局抽取 50 个匹配单记录案例（每点 250 例）。每个案例从原始页与校验槽位并集中无放回抽取 $\lceil\alpha N_{\mathrm{fault}}\rceil$ 个擦除槽位（\texttt{train1} 上 $N_{\mathrm{fault}}{=}5{,}000$，\texttt{train2} 上 $4{,}765$）。恢复成功率报告逐点 95\% Wilson 置信区间，耗时报告成功故障请求的中位数，并另附每组对照 30 次无故障核验。
 
 \begin{figure*}[t]\centering
 \includegraphics[width=0.90\textwidth]{figures/cn/c1.pdf}
-\caption{全量七个自然日批次上 ARC-Audit（SDA-GGD）与内部及已发表 GD 基线的安全云端存储与构建总耗时对比（RQ1）。断轴横坐标在展示 RAW 的同时保持去重方案间的线性可读性。}
+\caption{全量七个自然日批次上 ARC-Audit（CCG）与内部及已发表 GD 基线的安全云端存储与构建总耗时对比（RQ1）。CCG（算法~\ref{alg:grouping}）负责跨字段分组，全部方案共用统一 BST（算法~\ref{alg:seal}）封装；断轴横坐标在展示 RAW 的同时保持去重方案间的线性可读性。}
 \label{fig:key-c1}\end{figure*}
 
 \subsection{RQ1：存储与安全构建}
-在全部七个自然日批次上，跨字段分组取得了最低的安全云端存储，同时将适度编码计算与共享基状态转移至所有者端（图~\ref{fig:key-c1}、表~\ref{tab:rq1-ext}）。SDA-GGD 将安全云端存储压至 19.601 与 18.738 MiB，相较 Per-field-GD 减少 10.79\%/11.44\%，相较 Block-CZ-256 减少 13.90\%/19.43\%，相较 EntroGD~\cite{Zhao2026EntroGD} 减少 35.49\%/36.11\%，相较 GreedyGD~\cite{Hurst2024GreedyGD} 减少 50.63\%/53.21\%（RAW 为 144.46/151.70 MiB）。由于逐页 BLS12-381 标签生成主导了封装开销，更少的密文页数反而使 SDA-GGD 的端到端总构建时间（2,778.9/2,722.4 s）比 EntroGD 快 49.36\%/47.91\%、比 GreedyGD 快 61.33\%/62.84\%，尽管其编解码耗时（533.5/528.2 s）与所有者状态（3,206.7/2,723.4 KiB）更高。全部 84 次日构建均通过解密与账本核验。6 小时全窗核验呈现一致权衡：SDA-GGD 相比 Per-field-GD 节省 13.45\%/8.70\% 云端存储（1.815/1.688 对 2.097/1.849 MiB），总构建时间增加 18.50\%/14.29\%，所有者状态为 328.0/210.6 KiB（全部 16 次构建通过）。
+在全部七个自然日批次上，基于 \textsf{CCG}（算法~\ref{alg:grouping}，配合 \textsf{BST} 封装）的跨字段分组取得了最低的安全云端存储，同时将适度编码计算与共享基状态转移至所有者端（图~\ref{fig:key-c1}、表~\ref{tab:rq1-ext}）。\textsf{CCG} 将安全云端存储压至 19.601 与 18.738 MiB，相较 Per-field-GD 减少 10.79\%/11.44\%，相较 Block-CZ-256 减少 13.90\%/19.43\%，相较 EntroGD~\cite{Zhao2026EntroGD} 减少 35.49\%/36.11\%，相较 GreedyGD~\cite{Hurst2024GreedyGD} 减少 50.63\%/53.21\%（RAW 为 144.46/151.70 MiB）。由于逐页 BLS12-381 标签生成主导了封装开销，更少的密文页数反而使 \textsf{CCG} 的端到端总构建时间（2,778.9/2,722.4 s）比 EntroGD 快 49.36\%/47.91\%、比 GreedyGD 快 61.33\%/62.84\%，尽管其编解码耗时（533.5/528.2 s）与所有者状态（3,206.7/2,723.4 KiB）更高。全部 84 次日构建均通过解密与账本核验。6 小时全窗核验呈现一致权衡：\textsf{CCG} 相比 Per-field-GD 节省 13.45\%/8.70\% 云端存储（1.815/1.688 对 2.097/1.849 MiB），总构建时间增加 18.50\%/14.29\%，所有者状态为 328.0/210.6 KiB（全部 16 次构建通过）。
 
 \begin{table}[t]\centering\scriptsize
 \caption{全量七日批次的安全云端存储与构建耗时对比（RQ1）}\label{tab:rq1-ext}
 \setlength{\tabcolsep}{2.0pt}
 \begin{tabular}{@{}llrrrrr@{}}\toprule
 段 & 方法 & 云端(MiB) & 拥有者(KiB) & 编码(s) & 标签(s) & 总计(s)\\\midrule
-t1 & \textbf{SDA-GGD} & \textbf{19.601} & 3,206.7 & 533.5 & 2,244.4 & \textbf{2,778.9}\\
+t1 & \textbf{ARC-Audit (CCG)} & \textbf{19.601} & 3,206.7 & 533.5 & 2,244.4 & \textbf{2,778.9}\\
  & Per-field-GD & 21.973 & 1,755.4 & 11.8 & 2,583.1 & 2,595.8\\
  & Block-CZ-256 & 22.765 & 0.70 & 0.31 & 2,750.6 & 2,751.9\\
  & EntroGD~\cite{Zhao2026EntroGD} & 30.385 & 0.69 & 13.7 & 5,472.7 & 5,488.0\\
  & GreedyGD~\cite{Hurst2024GreedyGD} & 39.703 & 0.69 & 90.1 & 7,093.9 & 7,185.8\\
  & RAW & 144.458 & 0.68 & 0.15 & 17,280.6 & 17,282.2\\\midrule
-t2 & \textbf{SDA-GGD} & \textbf{18.738} & 2,723.4 & 528.2 & 2,193.0 & \textbf{2,722.4}\\
+t2 & \textbf{ARC-Audit (CCG)} & \textbf{18.738} & 2,723.4 & 528.2 & 2,193.0 & \textbf{2,722.4}\\
  & Per-field-GD & 21.159 & 1,742.4 & 12.0 & 2,594.9 & 2,608.1\\
  & Block-CZ-256 & 23.256 & 0.94 & 0.32 & 2,836.3 & 2,837.9\\
  & EntroGD~\cite{Zhao2026EntroGD} & 29.327 & 0.92 & 11.5 & 5,212.5 & 5,226.1\\
  & GreedyGD~\cite{Hurst2024GreedyGD} & 40.050 & 0.92 & 102.7 & 7,222.3 & 7,327.0\\
  & RAW & 151.702 & 0.90 & 0.16 & 18,588.7 & 18,590.7\\\bottomrule
 \end{tabular}
-\tabnote{t1/t2 分别指 \texttt{train1}（3 日，216,001 行）与 \texttt{train2}（4 日，226,801 行）；表中为各日 2 次构建中位数之和，均采用统一 \texttt{py-ecc} BLS12-381 封装。}
+\tabnote{t1/t2 分别指 \texttt{train1}（3 日，216,001 行）与 \texttt{train2}（4 日，226,801 行）；表中为各日 2 次构建中位数之和，均采用统一 \textsf{BST}（算法~\ref{alg:seal}，\texttt{py-ecc} BLS12-381）封装；ARC-Audit 采用 \textsf{CCG}（算法~\ref{alg:grouping}）。}
 \end{table}
 
 \begin{figure*}[t]\centering
 \includegraphics[width=0.90\textwidth]{figures/cn/c2.pdf}
-\caption{复用上下文时各接口的每请求应用层流量和本地处理时间（RQ2）。应用层流量包括声明、挑战、可能的第一阶段材料及最终响应；文中所报临界带宽采用简单串行传输估算。}
+\caption{复用上下文时各接口的每请求应用层流量和本地处理时间（RQ2）。ARC-Public (PACA) 执行算法~\ref{alg:audit} 无目录公开审计，与图~\ref{fig:ext-c2}~中的 ARC-Public 为同一接口。应用层流量包括声明、挑战、可能的第一阶段材料及最终响应；文中所报临界带宽采用简单串行传输估算。}
 \label{fig:key-c2}\end{figure*}
 
 \subsection{RQ2：公开审计的通信与计算}
-\emph{内部接口权衡。}在相同公开闭包上，证明聚合以本地配对验证为代价将应用层流量降低了两个数量级以上（图~\ref{fig:key-c2}）。在 $r{=}256$ 时，Public-Aggregate 传输 34.58/37.62 KiB、本地耗时 32.53/30.91 s，而 Public-Download 需传输 16.25/15.03 MiB、本地耗时 0.040/0.035 s（串行临界带宽 4.19/4.07 Mbit/s）。相较总传输 10.65/10.50 MiB（其中第一阶段引用材料占 10.61/10.46 MiB）再审计的授权接口 Owner-MinRef，Public-Aggregate 将总流量削减 99.68\%/99.65\%，本地耗时仅增加 3.17\%/2.52\%（Owner-MinRef 为 31.53/30.15 s）。当 $r{=}1$ 时，精确引用解析可省去部分配对计算（1.16/1.13 s 对 3.11/3.17 s），但流量高出约 $27\times$（165.6/169.6 对 6.09/6.11 KiB）；随着 $r$ 增大，跨目标页重叠迅速收窄这一耗时差距。两种聚合接口每批次固定返回 4,310 B 证明；冷启动初始化耗时在 $r{=}1$ 时为 8.10/7.81 s，在 $r{=}256$ 时为 20.82/21.17 s（获取 1.60/1.55 MiB 清单与公开参数），全部 54 次诚实请求均通过验证。
+\emph{内部接口权衡。}在相同公开闭包上，证明聚合以本地配对验证为代价将应用层流量降低了两个数量级以上（图~\ref{fig:key-c2}）。在 $r{=}256$ 时，\texttt{ARC-Public}（\textsf{PACA}，算法~\ref{alg:audit}）传输 34.58/37.62 KiB、本地耗时 32.53/30.91 s，而 Public-Download 需传输 16.25/15.03 MiB、本地耗时 0.040/0.035 s（串行临界带宽 4.19/4.07 Mbit/s）。相较总传输 10.65/10.50 MiB（其中第一阶段引用材料占 10.61/10.46 MiB）再审计的授权接口 Owner-MinRef，\texttt{ARC-Public} 将总流量削减 99.68\%/99.65\%，本地耗时仅增加 3.17\%/2.52\%（Owner-MinRef 为 31.53/30.15 s）。当 $r{=}1$ 时，精确引用解析可省去部分配对计算（1.16/1.13 s 对 3.11/3.17 s），但流量高出约 $27\times$（165.6/169.6 对 6.09/6.11 KiB）；随着 $r$ 增大，跨目标页重叠迅速收窄这一耗时差距。两种聚合接口每批次固定返回 4,310 B 证明；冷启动初始化耗时在 $r{=}1$ 时为 8.10/7.81 s，在 $r{=}256$ 时为 20.82/21.17 s（获取 1.60/1.55 MiB 清单与公开参数），全部 54 次诚实请求均通过验证。
 
-\emph{机制对照。}表~\ref{tab:c2-mechanisms}~在两个 16 目标请求上隔离了各机制贡献：并集规划与带缓存遍历均对每页只读一次（较无缓存减少 $7\times$ 读次数）；证明聚合将证明体量压低逾 $125\times$、验证时间缩短逾 $68\times$，并成功拒绝篡改密文；SDA-GGD 在维持 4,310 B 证明不变的同时，较 Per-field-GD 进一步减少选中页数与本地耗时。
+\emph{机制对照。}表~\ref{tab:c2-mechanisms}~在两个 16 目标请求上隔离了各机制贡献：并集规划与带缓存遍历均对每页只读一次（较无缓存减少 $7\times$ 读次数）；证明聚合将证明体量压低逾 $125\times$、验证时间缩短逾 $68\times$，并成功拒绝篡改密文；\textsf{CCG} 在维持 4,310 B 证明不变的同时，较 Per-field-GD 进一步减少选中页数与本地耗时。
 
 \begin{table}[t]\centering\small
 \caption{两个 16 目标请求的审计机制对照（RQ2）}
@@ -553,17 +543,17 @@ t2 & \textbf{SDA-GGD} & \textbf{18.738} & 2,723.4 & 528.2 & 2,193.0 & \textbf{2,
 聚合 & 4,310 & 3.477 & 4,310 & 1.074\\\midrule
 数据表示 & 页数 & 本地（s） & 页数 & 本地（s）\\\midrule
 Per-field-GD & 883 & 7.023 & 143 & 1.683\\
-SDA-GGD & 805 & 6.437 & 125 & 1.489\\\bottomrule
+CCG & 805 & 6.437 & 125 & 1.489\\\bottomrule
 \end{tabular}
-\tabnote{不带缓存的逐记录遍历按实际读取次数计数。表示布局对照中，SDA-GGD 的读量见并集行，Per-field-GD 在 train1 上读取 3,616,768 B，在 train2 上读取 585,227 B。}
+\tabnote{本表拆解 \textsf{PACA}（算法~\ref{alg:audit}）中并集闭包（并集）、签名聚合（聚合）与 \textsf{CCG} 表示三项增益。不带缓存的逐记录遍历按实际读取次数计数；表示对照中 \textsf{CCG} 读量见并集行，Per-field-GD 在 train1 与 train2 上分别读取 3,616,768 B 与 585,227 B。}
 \end{table}
 
 \begin{figure*}[t]\centering
 \includegraphics[width=0.90\textwidth]{figures/cn/c2_ext_audit.pdf}
-\caption{全量数据集上统一 \texttt{py-ecc} BLS12-381 后端下与已发表公开审计方案的通信量与请求延迟对比（RQ2）。误差棒表示每组 $(segment,r)$ 三个匹配目标集合的观测最小--最大范围；外部方案与 \texttt{ARC-Indexed} 依赖未计入在线通信的 1,035.6 MiB 所有者目录，而 \texttt{ARC-Public} 无需任何目录。}
+\caption{全量数据集上统一 \texttt{py-ecc} BLS12-381 后端下与已发表公开审计方案的通信量与请求延迟对比（RQ2）。误差棒表示每组 $(segment,r)$ 三个匹配目标集合的观测最小--最大范围；外部方案与 \texttt{ARC-Indexed} 依赖未计入在线通信的 1,035.6 MiB 所有者目录，而 \texttt{ARC-Public} 无目录执行 \textsf{PACA}（算法~\ref{alg:audit}）；图内简标 \texttt{ARC-Pub}/\texttt{ARC-Idx} 分别为 \texttt{ARC-Public}/\texttt{ARC-Indexed} 的缩写。}
 \label{fig:ext-c2}\end{figure*}
 
-\emph{与已发表公开审计方案的对比。}图~\ref{fig:ext-c2}~与表~\ref{tab:rq2-ext}~在全部 18 组目标上对比了 ARC-Audit 与 FiDD~\cite{Huang2026FiDD}、MPA~\cite{Xu2026MPA}、Miao~\cite{Miao2025}。在相同精确依赖页集合上，\texttt{ARC-Indexed} 通信量与 FiDD 持平（$r{=}256$ 时 31.84/34.73 对 31.70/34.56 KiB）并在四类基于精确目录的方案中于全部六组配置下耗时最低；MPA 逐页 Merkle 与 KZG 打开证明使 $r{=}256$ 通信量膨胀 39$\times$--46$\times$，Miao 按关键词批量证明使通信量膨胀 61$\times$--69$\times$、延迟高出 23$\times$。更重要的是，\texttt{ARC-Public} 仅增加约 9\% 通信量，便省去了三类外部方案均须维护的 1,035.6 MiB 所有者目录（以及 Miao 的 1,846.8 MiB 持久化状态，其中倒排索引占 1,765.8 MiB，和 FiDD／Miao 达 4,556.7/5,307.1 s 的初始化开销，MPA 为 56.7 s）。进一步在原生 Rust \texttt{blst} 中执行相同 BLS12-381 证明与验证方程，可将 $r{=}256$ 证明与验证计算耗时由同口径 \texttt{py-ecc} 微基准的 34.77/32.71 s 降至 100.81/100.79 ms（提速 324.5$\times$--344.9$\times$）。
+\emph{与已发表公开审计方案的对比。}图~\ref{fig:ext-c2}~与表~\ref{tab:rq2-ext}~在全部 18 组目标上对比了 \texttt{ARC-Public}（\textsf{PACA}，算法~\ref{alg:audit}）、\texttt{ARC-Indexed} 与 FiDD~\cite{Huang2026FiDD}、MPA~\cite{Xu2026MPA}、SearchAudit~\cite{Miao2025}。在相同精确依赖页集合上，\texttt{ARC-Indexed} 通信量与 FiDD 持平（$r{=}256$ 时 31.84/34.73 对 31.70/34.56 KiB）并在四类基于精确目录的方案中于全部六组配置下耗时最低。以 \texttt{ARC-Public} 为参照，MPA 逐页 Merkle 与 KZG 打开证明使 $r{=}256$ 通信量膨胀 39$\times$--46$\times$，SearchAudit 按关键词批量证明使通信量膨胀 61$\times$--69$\times$、延迟高出 23$\times$。更重要的是，\texttt{ARC-Public} 仅增加约 9\% 通信量，便省去了三类外部方案均须维护的 1,035.6 MiB 所有者目录（以及 SearchAudit 的 1,846.8 MiB 持久化状态，其中倒排索引占 1,765.8 MiB，和 FiDD／SearchAudit 达 4,556.7/5,307.1 s 的初始化开销，MPA 为 56.7 s）。进一步在原生 Rust \texttt{blst} 中执行相同 BLS12-381 证明与验证方程，可将 $r{=}256$ 证明与验证计算耗时由同口径 \texttt{py-ecc} 微基准的 34.77/32.71 s 降至 100.81/100.79 ms（提速 324.5$\times$--344.9$\times$）。
 
 \begin{table}[t]\centering\scriptsize
 \caption{全量数据集上与已发表公开审计方案的对比（RQ2，\texttt{py-ecc} BLS12-381）}\label{tab:rq2-ext}
@@ -574,60 +564,81 @@ SDA-GGD & 805 & 6.437 & 125 & 1.489\\\bottomrule
 ARC-Indexed & 1 & 79/78 & 4.88/4.87 & 1.32/1.29\\
 FiDD~\cite{Huang2026FiDD} & 1 & 79/78 & 4.84/4.83 & 1.35/1.47\\
 MPA~\cite{Xu2026MPA} & 1 & 79/78 & 32.31/31.90 & 1.35/1.40\\
-Miao~\cite{Miao2025} & 1 & 79/78 & 9.38/9.31 & 4.10/3.55\\\midrule
+SearchAudit~\cite{Miao2025} & 1 & 79/78 & 9.38/9.31 & 4.10/3.55\\\midrule
 \textbf{ARC-Public（无目录）} & 256 & 4,143/3,830 & 34.58/37.62 & \textbf{32.53/30.91}\\
 ARC-Indexed & 256 & 4,006/3,720 & 31.84/34.73 & 37.26/35.43\\
 FiDD~\cite{Huang2026FiDD} & 256 & 4,006/3,720 & 31.70/34.56 & 37.86/36.69\\
 MPA~\cite{Xu2026MPA} & 256 & 4,006/3,720 & 1,591.1/1,463.5 & 38.90/36.85\\
-Miao~\cite{Miao2025} & 256 & 4,006/3,720 & 2,387.3/2,307.5 & 873.8/840.0\\\bottomrule
+SearchAudit~\cite{Miao2025} & 256 & 4,006/3,720 & 2,387.3/2,307.5 & 873.8/840.0\\\bottomrule
 \end{tabular}
-\tabnote{每组 $(segment,r)$ 3 次全量匹配请求的中位数（t1/t2 指 \texttt{train1}/\texttt{train2}；中间规模 $r{=}16$ 趋势见图~\ref{fig:ext-c2}）。外部方案与 ARC-Indexed 共享 1,035.6 MiB 所有者目录（未计入在线通信）；其中 ARC-Public 为独立单进程运行，而目录基线在多核并发环境中按核同时执行（导致 $r{=}256$ 下存在约 14\% 的运行时差异）。原生 Rust \texttt{blst} 将 ARC-Audit $r{=}256$ 总耗时降至 100.81/100.79 ms。}
+\tabnote{每组 $(segment,r)$ 3 次全量匹配请求的中位数（t1/t2 指 \texttt{train1}/\texttt{train2}；中间规模 $r{=}16$ 趋势见图~\ref{fig:ext-c2}）。外部方案与 ARC-Indexed 共享 1,035.6 MiB 所有者目录（未计入在线通信）；其中 ARC-Public 为独立单进程运行，而目录基线在多核并发环境中按核同时执行（导致 $r{=}256$ 下存在约 14\% 的运行时差异）。\texttt{ARC-Public} 无目录执行 \textsf{PACA}（算法~\ref{alg:audit}），与图~\ref{fig:key-c2}~中的 \texttt{ARC-Public (PACA)} 为同一实现。原生 Rust \texttt{blst} 将 ARC-Audit 在 $r{=}256$ 时的证明生成与验证合计计算耗时降至 100.81/100.79 ms。}
 \end{table}
 
 \begin{figure*}[t]\centering
-\includegraphics[width=0.90\textwidth]{figures/cn/c3.pdf}
-\caption{擦除条件下的认证恢复表现（$\beta{=}0.10$，RQ3）。左列展示含逐点 95\% Wilson 置信区间的恢复成功率（$N{=}250$）；右列展示仅统计成功案例的中位恢复时间（不含辅助保护初始化）及 95\% 自助法区间。其余三组 Conservative 对照为保持图面清晰略去未绘。}
+\includegraphics[width=0.88\textwidth]{figures/cn/c3.pdf}
+\caption{擦除条件下的认证恢复表现（$\beta{=}0.10$，RQ3）。左列展示含逐点 95\% Wilson 置信区间的恢复成功率（每点 250 例）；右列展示仅统计成功案例的中位恢复时间（不含辅助保护初始化）及 95\% 自助法区间。Exact 执行 \textsf{AER}（算法~\ref{alg:recovery}），Conservative 跳过阶段 1 解析并直接拉取 $U(T)$（其余三组 Conservative 对照为保持图面清晰略去未绘）。}
 \label{fig:key-c3}\end{figure*}
 
-\subsection{RQ3：认证恢复与保护分配}
-\emph{保护位置与依赖选择。}在 10\% 预算上限下，优先保护共享字典页始终优于均匀冗余（图~\ref{fig:key-c3}）。固定 Exact 并在 $\alpha{=}0.01$ 时，Dictionary 在两段均达 74.0\%，较 Uniform（61.2\%/65.6\%）高出 +12.8/+8.4 个百分点，远高于 NoEC（45.6\%/46.8\%）；在 $\alpha{=}0.001$ 时亦达 95.2\%/97.6\%（Uniform 为 94.0\%/95.6\%）。按参考工作负载频次排序的 FrequencyD 在 $\alpha{=}0.01$ 时即在 \texttt{train1} 上略高于 Dictionary（76.4\% 对 74.0\%，\texttt{train2} 持平于 74.0\%），并在 $\alpha{=}0.05$ 时进一步带来提升（17.2\%/26.0\% 对 14.8\%/21.6\%，跨五个布局的配对差值为 $-2$ 至 $+8$ 与 $0$ 至 $+12$ 个百分点）。固定 Dictionary 并在 $\alpha{=}0.05$ 下，只要丢失的仅是未引用字典页，Exact 即可在覆盖 Conservative 全部成功案例外额外提高 +4.0/+3.6 个百分点（14.8\%/21.6\% 对 10.8\%/18.0\%）。由于获取更少认证字节，Exact 还将无故障延迟降低逾 $2\times$（3.69/3.51 对 8.99/7.21 ms），并显著缩短 5\% 丢失下的成功耗时（4.30/4.07 对 11.93/7.08 ms；Conservative 在 \texttt{train2} 上的轻微回落源于较小日批次存活占比更高的幸存者偏差）与失败中止耗时（0.41/0.46 对 5.81/3.89 ms）。
-
 \begin{figure*}[t]\centering
-\includegraphics[width=0.90\textwidth]{figures/cn/c3_ext_recovery.pdf}
-\caption{全量数据集上每点 $N{=}250$ 个匹配故障案例下与已发表共享存储恢复方案的选择性恢复对比（RQ3）。左列 (a)、(c) 展示含逐点 95\% Wilson 置信区间的认证恢复成功率；右列 (b)、(d) 展示成功故障修复的中位耗时（计时口径说明见表~\ref{tab:rq3-ext}），图例标明各方案实际原生存储倍率。}
+\includegraphics[width=0.88\textwidth]{figures/cn/c3_ext_recovery.pdf}
+\caption{全量数据集上每点 250 个匹配故障案例下与已发表共享存储恢复方案的选择性恢复对比（RQ3）。左列 (a)、(c) 展示含逐点 95\% Wilson 置信区间的认证恢复成功率；右列 (b)、(d) 展示成功故障修复的中位耗时（计时口径说明见表~\ref{tab:rq3-ext}），ARC-Audit 执行 \textsf{AER}（算法~\ref{alg:recovery}）与 Dictionary 策略，RepEC+ 采用其复制与 RS 纠删码核心适配器；图例标明各方案实际原生存储倍率。}
 \label{fig:ext-c3}\end{figure*}
 
-\emph{与已发表恢复方案的对比。}图~\ref{fig:ext-c3}~与表~\ref{tab:rq3-ext}~比较了 ARC-Audit（$\beta{=}0.10$ 对应 $1.10\times$，全覆盖 $\beta{=}0.30$ 对应 $1.26\times$）与 TREAT~\cite{Taurone2024TREAT}（$1.29\times$）、RepEC-Core~\cite{Zuo2022RepECPlus}（$1.59$--$1.60\times$）及 Li2024~\cite{Li2024TNSE}（$2.18\times$），全部 180 次无故障与 4,500 次故障外部测试（共 4,680 次）均通过规范一致核验。在近似等存储比下（$1.26\times$ 对 $1.29\times$），ARC-Audit（$\beta{=}0.30$）在 $\alpha{=}0.01$ 时高出 TREAT +5.2/+6.4 个百分点（100.0\%/99.6\% 对 94.8\%/93.2\%），在 $\alpha{=}0.05$ 时优势扩大至 +47.6/+56.8 个百分点（72.4\%/76.4\% 对 24.8\%/19.6\%），在 $\alpha{=}0.05$ 时修复延迟低 3.0$\times$--3.6$\times$（$\alpha{=}0.01$ 时低 3.5$\times$--4.3$\times$）。在 5\% 擦除率下，全覆盖 ARC-Audit 每次成功恢复的下载量中位数为 412/388 KiB，TREAT 为 1,324/1,216 KiB。同一擦除率下，全覆盖 ARC-Audit 的恢复率比 RepEC-Core 高 13.2/12.4 个百分点，存储开销低 21\%，修复快 7.2$\times$--8.4$\times$，每次成功恢复的下载量中位数则多 76/68 KiB。Li2024 在 $\alpha{=}0.05$ 达到最高存活率（88.4\%/89.2\%），但代价是 $2.18\times$ 存储倍率、602/582 KiB 的下载量中位数与 36.5--48.0 ms 修复延迟。
+\subsection{RQ3：认证恢复与保护分配}
+\emph{保护位置与依赖选择。}在 10\% 预算上限下，优先保护共享字典页始终优于均匀冗余（图~\ref{fig:key-c3}）。固定 Exact（\textsf{AER}，算法~\ref{alg:recovery}）并在 $\alpha{=}0.01$ 时，Dictionary 在两段均达 74.0\%，较 Uniform（61.2\%/65.6\%）高出 +12.8/+8.4 个百分点，远高于 NoEC（45.6\%/46.8\%）；在 $\alpha{=}0.001$ 时亦达 95.2\%/97.6\%（Uniform 为 94.0\%/95.6\%）。按参考工作负载频次排序的 FrequencyD 在 $\alpha{=}0.01$ 时即在 \texttt{train1} 上略高于 Dictionary（76.4\% 对 74.0\%，\texttt{train2} 持平于 74.0\%），并在 $\alpha{=}0.05$ 时进一步带来提升（17.2\%/26.0\% 对 14.8\%/21.6\%，跨五个布局的配对差值为 $-2$ 至 $+8$ 与 $0$ 至 $+12$ 个百分点）。固定 Dictionary 并在 $\alpha{=}0.05$ 下，Exact 覆盖了 Conservative 的全部成功案例，且使总体恢复率在 \texttt{train1} 上从 10.8\% 提高到 14.8\%，在 \texttt{train2} 上从 18.0\% 提高到 21.6\%。当记录所需页均可用时，一张未引用字典页的缺失仍可能阻断保守恢复，而精确取页可以完成解码。由于获取更少认证字节，Exact 还将无故障延迟降低逾 $2\times$（3.69/3.51 对 8.99/7.21 ms），并显著缩短 5\% 丢失下的成功耗时（4.30/4.07 对 11.93/7.08 ms；Conservative 在 \texttt{train2} 上的轻微回落源于较小日批次存活占比更高的幸存者偏差）与失败中止耗时（0.41/0.46 对 5.81/3.89 ms）。
+
+\emph{与已发表恢复方案的对比。}图~\ref{fig:ext-c3}~与表~\ref{tab:rq3-ext}~比较了 ARC-Audit（$\beta{=}0.10$ 对应 $1.10\times$，全覆盖 $\beta{=}0.30$ 对应 $1.26\times$）与 TREAT~\cite{Taurone2024TREAT}（$1.29\times$）、RepEC+~\cite{Zuo2022RepECPlus}（$1.59$--$1.60\times$）及 RampDedup~\cite{Li2024TNSE}（$2.18\times$），全部 180 次无故障与 4,500 次故障外部测试（共 4,680 次）均通过规范一致核验。在近似等存储比下（$1.26\times$ 对 $1.29\times$），ARC-Audit（$\beta{=}0.30$）在 $\alpha{=}0.01$ 时高出 TREAT +5.2/+6.4 个百分点（100.0\%/99.6\% 对 94.8\%/93.2\%），在 $\alpha{=}0.05$ 时优势扩大至 +47.6/+56.8 个百分点（72.4\%/76.4\% 对 24.8\%/19.6\%）。在 5\% 擦除率下，全覆盖 ARC-Audit 每次成功恢复的下载量中位数为 412/388 KiB，TREAT 为 1,324/1,216 KiB。同一擦除率下，全覆盖 ARC-Audit 的恢复率比 RepEC+ 高 13.2/12.4 个百分点，存储开销低 21\%，每次成功恢复的下载量中位数则多 76/68 KiB。在统一包含读取器与辅助保护初始化开销的同口径下，全覆盖 ARC-Audit 成功修复的耗时中位数为 9.95/6.48 ms，而 TREAT 和 RepEC+ 的相应耗时分别为 24.23/19.83 ms 和 58.64/46.37 ms。RampDedup 在 $\alpha{=}0.05$ 达到最高存活率（88.4\%/89.2\%），但代价是 $2.18\times$ 存储倍率、602/582 KiB 的下载量中位数与 36.5--48.0 ms 修复延迟。
 
 \begin{table}[t]\centering\scriptsize
-\caption{全量数据集上与已发表恢复方案的选择性恢复对比（RQ3，每点 $N{=}250$）}\label{tab:rq3-ext}
+\caption{全量数据集上与已发表恢复方案的选择性恢复对比（RQ3，每点 250 例）}\label{tab:rq3-ext}
 \setlength{\tabcolsep}{1.8pt}
 \begin{tabular}{@{}lcccc@{}}\toprule
 方法（存储比） & $\alpha$ & 成功\%(t1/t2) & 修复ms(t1/t2) & 下载KiB(t1/t2)\\\midrule
 ARC $\beta{=}0.10$ ($1.10\times$) & 0.01 & 74.0/74.0 & 4.65/4.31 & 320/312\\
-\textbf{ARC $\beta{=}0.30$ ($1.26\times$)} & 0.01 & \textbf{100.0/99.6} & \textbf{7.12/4.71} & \textbf{340/316}\\
+\textbf{ARC $\beta{=}0.30$ ($1.26\times$)} & 0.01 & \textbf{100.0/99.6} & \textbf{8.77/5.66} & \textbf{340/316}\\
 TREAT~\cite{Taurone2024TREAT} ($1.29\times$) & 0.01 & 94.8/93.2 & 24.64/20.13 & 1,360/1,280\\
-RepEC~\cite{Zuo2022RepECPlus} ($1.59$--$1.60\times$) & 0.01 & 98.0/98.8 & 57.30/48.68 & 320/308\\
-Li2024~\cite{Li2024TNSE} ($2.18\times$) & 0.01 & 99.6/100.0 & 46.54/37.23 & 627/607\\\midrule
+RepEC+~\cite{Zuo2022RepECPlus} ($1.59$--$1.60\times$) & 0.01 & 98.0/98.8 & 57.30/48.68 & 320/308\\
+RampDedup~\cite{Li2024TNSE} ($2.18\times$) & 0.01 & 99.6/100.0 & 46.54/37.23 & 627/607\\\midrule
 ARC $\beta{=}0.10$ ($1.10\times$) & 0.05 & 14.8/21.6 & 4.96/4.68 & 356/338\\
-\textbf{ARC $\beta{=}0.30$ ($1.26\times$)} & 0.05 & \textbf{72.4/76.4} & \textbf{8.19/5.53} & \textbf{412/388}\\
+\textbf{ARC $\beta{=}0.30$ ($1.26\times$)} & 0.05 & \textbf{72.4/76.4} & \textbf{9.95/6.48} & \textbf{412/388}\\
 TREAT~\cite{Taurone2024TREAT} ($1.29\times$) & 0.05 & 24.8/19.6 & 24.23/19.83 & 1,324/1,216\\
-RepEC~\cite{Zuo2022RepECPlus} ($1.59$--$1.60\times$) & 0.05 & 59.2/64.0 & 58.64/46.37 & 336/320\\
-Li2024~\cite{Li2024TNSE} ($2.18\times$) & 0.05 & 88.4/89.2 & 47.59/36.50 & 602/582\\\bottomrule
+RepEC+~\cite{Zuo2022RepECPlus} ($1.59$--$1.60\times$) & 0.05 & 59.2/64.0 & 58.64/46.37 & 336/320\\
+RampDedup~\cite{Li2024TNSE} ($2.18\times$) & 0.05 & 88.4/89.2 & 47.59/36.50 & 602/582\\\bottomrule
 \end{tabular}
-\tabnote{t1/t2 指 \texttt{train1}/\texttt{train2}；ARC、RepEC 简指 ARC-Audit 与 RepEC-Core。$\alpha{=}0.001$ 时三类外部方案均达 100.0\%，ARC $\beta{=}0.10$ 达 95.2\%/97.6\%。ARC $\beta{=}0.10$ 与三类外部方案的修复耗时均含读取器与辅助保护初始化开销（故 ARC $\beta{=}0.10$ 较图~\ref{fig:key-c3} 高 0.6--0.75 ms）；ARC $\beta{=}0.30$（100\% RS(10,8) 覆盖对应 $1.26\times$ 存储比）的下载量取自匹配故障案例的复测，按每次成功恢复下载的原始页与校验页总字节数取中位数。该配置的修复耗时测自不固定 CPU 核心且不含初始化开销的预算灵敏度实验（同一口径下 $\beta{=}0.10$ 在 \texttt{train1}/\texttt{train2} 的修复耗时为 7.19/7.63 与 4.73/5.07 ms）。}
+\tabnote{t1/t2 指 \texttt{train1}/\texttt{train2}；ARC 指 ARC-Audit（\textsf{AER}+Dictionary），RepEC+ 采用其复制与 RS 纠删码核心适配器（不含 HDS 与集群网络拓扑调度）。$\alpha{=}0.001$ 时 ARC $\beta{=}0.30$ 与三类外部方案均达 100.0\%，ARC $\beta{=}0.10$ 达 95.2\%/97.6\%。本表所有行（包括 100\% RS(10,8) 覆盖、$1.26\times$ 存储比的 ARC $\beta{=}0.30$）均在固定单核绑定条件下按统一计时与流量口径测得（其中 ARC $\beta{=}0.30$ 绑定 \texttt{CPU 0}）：修复耗时均包含读取器与辅助保护初始化开销（故 ARC $\beta{=}0.10$ 较图~\ref{fig:key-c3} 高 0.6--0.75 ms），下载量为匹配故障案例中每次成功恢复所下载原始页与校验页总字节数的中位数。}
 \end{table}
 
 综上，保护分配决定哪些对象获得冗余，依赖选择决定请求必须取得哪些对象。在固定保护布局与验证规则下，缩减所需页集合因此能够让更多请求在所测 HAI 工作负载与擦除设置下完成恢复。
 
+\subsection{RQ4：端到端全生命周期闭环验证}\label{sec:rq4}
+表~\ref{tab:lifecycle}~在七个 HAI 日批次上评估六阶段闭环（每方案 $r\in\{1,16\}$ 共 70 例，630 条观测、3,780 次阶段断言，内存隔离云视图执行）：\textsf{CCG}+\textsf{BST} 编码封装（S1）、故障前 \textsf{PACA} 审计 \texttt{ACCEPT}（S2）、擦除与 1 字节篡改检出 \texttt{REJECT}（S3）、\textsf{AER} 精确 CSV 恢复与回写（S4）、复用原标签的新鲜 \textsf{PACA} 再审计（S5）及超阈值擦除返回 $\bot$（S6）。ARC-Audit（$\beta{=}0.10$）与 ARC-Audit（$\beta{=}0.30$）六阶段均 100\% 通过且无需重打标签、零外部目录（总存储 41.77/47.25 MiB，审计流量 6.13 KiB）；在 65 个 $U(T)\setminus D(T)\neq\varnothing$ 案例中擦除未引用字典页时，ARC-Audit（$\beta{=}0.10$）保持 100\% 恢复而 ARC-Audit（Conservative）为 0\%。BA-FGDIA~\cite{Liu2025FineGrained}（271.29 MiB，索引 2.36 MiB）与 MixAudit~\cite{Pan2026}（694.47 MiB，索引 0.26 MiB）可 100\% 检出故障但无纠删容错（S4/S5 为 0\%）；CRMRDA~\cite{Li2026MultiReplica} 凭三副本跑通全流程却需 826.84 MiB（$19.9\times$）。组合基线 FiDD+RepEC+（56.35 MiB）与 MPA+TREAT（45.94 MiB，流量 34.66 KiB）亦无需重打标签，但须背负 1,035.60 MiB 外部目录。
+
+\begin{table}[t]\centering\scriptsize
+\caption{七个 HAI 日批次上的端到端六阶段全生命周期验证（RQ4）}\label{tab:lifecycle}
+\setlength{\tabcolsep}{1.9pt}
+\begin{tabular}{@{}lrrrrrrr@{}}\toprule
+方案 & 云端 & 外部目录 & S2/3 & S4 & S5 & S6 & 重打标签 \\
+ & (MiB) & (MiB) & (\%) & (\%) & (\%) & (\%) & \\\midrule
+\textbf{ARC ($\beta{=}0.10$)} & \textbf{41.77} & \textbf{0.00} & \textbf{100} & \textbf{100} & \textbf{100} & \textbf{100} & \textbf{否}\\
+\textbf{ARC ($\beta{=}0.30$)} & \textbf{47.25} & \textbf{0.00} & \textbf{100} & \textbf{100} & \textbf{100} & \textbf{100} & \textbf{否}\\
+ARC (Conserv.) & 41.77 & 0.00 & 100 & 100 & 100 & 100 & 否\\
+ARC (NoEC) & 38.32 & 0.00 & 100 & 0 & 0 & 100 & 否\\
+BA-FGDIA~\cite{Liu2025FineGrained} & 271.29 & 2.36 & 100 & 0 & 0 & 100 & 否\\
+MixAudit~\cite{Pan2026} & 694.47 & 0.26 & 100 & 0 & 0 & 100 & 否\\
+CRMRDA~\cite{Li2026MultiReplica} & 826.84 & 0.00 & 100 & 100 & 100 & 100 & 否\\
+FiDD+RepEC+ & 56.35 & 1,035.60 & 100 & 100 & 100 & 100 & 否\\
+MPA+TREAT & 45.94 & 1,035.60 & 100 & 100 & 100 & 100 & 否\\\bottomrule
+\end{tabular}
+\tabnote{每方案 7 日批次 70 例（$r\in\{1,16\}$，共 630 条）。适配器剥离区块链共识（配对用 \texttt{py-ecc} BLS12-381，CRMRDA 用 2048-bit RSA）；ARC 指 ARC-Audit（S1=\textsf{CCG}+\textsf{BST}，S2/S3/S5=\textsf{PACA}，S4/S6=\textsf{AER}）；65/70 例未引用字典页擦除恢复率 ARC（$\beta{=}0.10$）为 100\%、ARC（Conserv.）为 0\%。}
+\end{table}
+
 \section{结论与未来展望}
 ARC-Audit 利用单一认证布局协调共享压缩 IIoT 记录的公开审计与授权恢复。无需解密密钥时，公开验证者构造覆盖目标记录全部潜在字典依赖的充分闭包，并将其绑定至新鲜聚合挑战；持有解密密钥时，授权恢复者先认证引用以将检索缩窄至精确依赖，同时对修复页与直接获取页施以相同的完整性校验。
 
-在两个完整 HAI 数据段上，ARC-Audit 的分组表示在全部七日批次上相较按字段独立 GD 降低了 10.79\% 与 11.44\% 的安全云端存储、相较 GreedyGD 与 EntroGD 降低 35.5\%--53.2\%；公开聚合在相同闭包上显著削减了应用层流量，并在无需维护吉字节级外部目录的前提下将在线审计通信量较 MPA 与 Miao 压低 39$\times$--69$\times$。在 5\% 名义擦除率与固定字典页优先保护条件下，每当未引用字典页丢失时，精确依赖解析使完整记录恢复率相较保守闭包恢复分别提高 4.0 与 3.6 个百分点，全覆盖配置下的 ARC-Audit（$1.26\times$）则比 TREAT（$1.29\times$）与 RepEC-Core（$1.59$--$1.60\times$）分别高出 47.6--56.8 与 12.4--13.2 个百分点。
+在两个完整 HAI 数据段上，ARC-Audit 的分组表示在全部七日批次上相较按字段独立 GD 降低了 10.8\% 与 11.4\% 的安全云端存储、相较 EntroGD 与 GreedyGD 降低 35.5\%--53.2\%；公开聚合在相同闭包上显著削减了应用层流量。每批审计 256 个目标时，ARC-Audit 无需维护吉字节级外部目录，将在线审计通信量较 MPA 与 SearchAudit 压低 39$\times$--69$\times$。在 5\% 名义擦除率与固定字典页优先保护条件下，精确依赖解析使两个数据段的总体记录恢复率较保守闭包恢复分别提高 4.0 与 3.6 个百分点，全覆盖配置下的 ARC-Audit（$1.26\times$）则比 TREAT（$1.29\times$）与 RepEC+（$1.59$--$1.60\times$）分别高出 47.6--56.8 与 12.4--13.2 个百分点。此外，七日批次上的六阶段端到端全生命周期验证表明，ARC-Audit 在零外部目录与零重打标签条件下实现了 100\% 的审计、篡改／擦除检出、精确恢复与再审计通过率，云端存储较三副本方案 CRMRDA 降低 19.9$\times$。
 
 后续工作将围绕四个方向展开。首先，当前设计按不可变自然日批次独立封装，未来可将认证依赖映射扩展至动态记录追加、跨批次共享字典及版本化清单链，并定量刻画页复用对清单与索引更新开销的影响。其次，由于完整批次清单随页数线性增长（在多日 HAI 数据段上为 1.55--1.60 MiB），引入基于 Merkle 树的按需清单切片机制可使内存受限的边缘验证者无需缓存全量描述符即可完成闭包校验。再次，有必要在相关节点、机架或整批失效等故障模型下评估恢复存活率与修复读放大，并探索超越固定单批 RS$(10,8)$ 的负载自适应或跨条带编码策略。最后，在更多异构工业物联网数据集上检验上述压缩、审计与恢复权衡，并结合不经意或填充取页机制以隐藏授权恢复中由 BaseID 引发的访问轨迹泄漏，将是迈向更广泛生产部署的重要方向。
 
-\IEEEtriggeratref{24}
-\bibliographystyle{IEEEtran}
+\def\IEEEbibitemsep{0pt}\bibliographystyle{IEEEtran}
 \bibliography{IEEEabrv,bstcontrol,references}
 \end{document}
