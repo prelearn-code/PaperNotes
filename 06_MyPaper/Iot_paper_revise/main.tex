@@ -517,7 +517,7 @@ t2 & \textbf{ARC-Audit (CCG)} & \textbf{18.738} & 2,723.4 & 528.2 & 2,193.0 & \t
 Cross-field grouping via \textsf{CCG} (Algorithm~\ref{alg:grouping}, sealed with \textsf{BST}) achieves the lowest sealed cloud storage across all seven daily batches (Fig.~\ref{fig:key-c1}, Table~\ref{tab:rq1-ext}) while shifting moderate codec work and base state to the owner. \textsf{CCG} compresses sealed cloud storage to 19.601 MiB and 18.738 MiB, reducing storage by 13.90\%/19.43\% vs.\ Block-CZ-256, 35.49\%/36.11\% vs.\ EntroGD~\cite{Zhao2026EntroGD}, and 50.63\%/53.21\% vs.\ GreedyGD~\cite{Hurst2024GreedyGD} (versus 144.46/151.70 MiB for RAW). Because per-page BLS12-381 tagging dominates sealing time, producing fewer ciphertext pages reduces \textsf{CCG}'s total build time (2,778.9/2,722.4 s) by 49.36\%/47.91\% relative to EntroGD and by 61.33\%/62.84\% relative to GreedyGD, despite higher codec time (533.5/528.2 s) and owner base state (3,206.7/2,723.4 KiB). All 70 daily builds pass decryption and ledger checks.
 
 \begin{figure*}[t]\centering
-\includegraphics[width=0.90\textwidth]{figures/c2_ext_audit.pdf}
+\includegraphics[width=0.85\textwidth]{figures/c2_ext_audit.pdf}
 \caption{Full-dataset online audit traffic and request latency against published auditing schemes under the unified \texttt{py-ecc} BLS12-381 backend (RQ2). Error bars show observed min--max ranges across three matched target cohorts per $(segment,r)$. External schemes and \texttt{ARC-Indexed} rely on a 1,035.6 MiB owner-provisioned directory excluded from online traffic, whereas \texttt{ARC-Public} executes \textsf{PACA} (Alg.~\ref{alg:audit}) with no directory; in-plot labels \texttt{ARC-Pub}/\texttt{ARC-Idx} abbreviate \texttt{ARC-Public}/\texttt{ARC-Indexed}.}
 \label{fig:ext-c2}\end{figure*}
 
@@ -551,7 +551,7 @@ Fig.~\ref{fig:ext-c2} and Table~\ref{tab:rq2-ext} compare \texttt{ARC-Public} (\
 
 \begin{table}[tb]\centering\scriptsize
 \caption{FULL-DATASET AUDIT COMPARISON AGAINST PUBLISHED SCHEMES (RQ2, {\normalfont\footnotesize\texttt{py-ecc}} BLS12-381)}\label{tab:rq2-ext}
-\setlength{\tabcolsep}{2.6pt}
+\setlength{\tabcolsep}{2.6pt}\renewcommand{\arraystretch}{0.90}
 \begin{tabular}{@{}lcccc@{}}\toprule
 Method & $r$ & Pages (t1/t2) & Wire KiB (t1/t2) & Latency s (t1/t2)\\\midrule
 \textbf{ARC-Public (no dir.)} & 1 & 340/345 & 6.09/6.11 & 3.11/3.17\\
@@ -569,13 +569,13 @@ SearchAudit~\cite{Miao2025} & 256 & 4,006/3,720 & 2,387.3/2,307.5 & 873.8/840.0\
 \end{table}
 
 \begin{figure*}[t]\centering
-\includegraphics[width=0.86\textwidth]{figures/c3_arc_audit.pdf}
+\includegraphics[width=0.80\textwidth]{figures/c3_arc_audit.pdf}
 \caption{Authenticated recovery under erasures ($\beta{=}0.10$, RQ3). Left panels show recovery success with pointwise 95\% Wilson CIs (250 cases/point); right panels show success-only median recovery time (excluding sidecar initialization) with 95\% bootstrap intervals. Exact executes \textsf{AER} (Alg.~\ref{alg:recovery}); Conservative skips Stage~1 resolution and fetches $U(T)$ directly (the remaining three Conservative controls are omitted for clarity).}
 \label{fig:key-c3}\end{figure*}
 
 \setcounter{dbltopnumber}{2}
 \begin{figure*}[t]\centering
-\includegraphics[width=0.86\textwidth]{figures/c3_ext_recovery.pdf}
+\includegraphics[width=0.80\textwidth]{figures/c3_ext_recovery.pdf}
 \caption{Full-dataset selective recovery comparison against published shared-storage schemes across 250 matched fault cases per point (RQ3). Left panels (a), (c) show authenticated recovery success with pointwise 95\% Wilson confidence intervals; right panels (b), (d) show median successful repair time (timing boundaries detailed in Table~\ref{tab:rq3-ext}). ARC-Audit executes \textsf{AER} (Alg.~\ref{alg:recovery}) with Dictionary protection, and RepEC+ uses its replication-and-RS core adapter. Legend labels report actual native storage ratios.}
 \label{fig:ext-c3}\end{figure*}
 
@@ -588,7 +588,7 @@ Fig.~\ref{fig:ext-c3} and Table~\ref{tab:rq3-ext} compare ARC-Audit ($\beta{=}0.
 
 \begin{table}[tb]\centering\scriptsize
 \caption{FULL-DATASET SELECTIVE RECOVERY AGAINST PUBLISHED SCHEMES (RQ3, 250 CASES/POINT)}\label{tab:rq3-ext}
-\setlength{\tabcolsep}{2.0pt}
+\setlength{\tabcolsep}{2.0pt}\renewcommand{\arraystretch}{0.90}
 \begin{tabular}{@{}lcccc@{}}\toprule
 Method (Ratio) & $\alpha$ & Succ.\ \% (t1/t2) & Rep.\ ms (t1/t2) & DL KiB (t1/t2)\\\midrule
 ARC $\beta{=}0.10$ ($1.10\times$) & 0.01 & 74.0/74.0 & 4.65/4.31 & 320/312\\
@@ -607,32 +607,43 @@ RampDedup~\cite{Li2024TNSE} ($2.18\times$) & 0.05 & 88.4/89.2 & 47.59/36.50 & 60
 
 Taken together, protection allocation determines which objects receive redundancy, and dependency selection determines which objects a request requires. Reducing the required page set under fixed protection and verification rules therefore enables more requests to complete within the tested HAI workloads and erasure settings.
 
-\subsection{RQ4: End-to-End Lifecycle Verification}\label{sec:rq4}
-Table~\ref{tab:lifecycle} tests the full six-stage loop across all seven HAI batches (70 cases/scheme over $r\in\{1,16\}$; 630 observations, 3,780 assertions): encoding/sealing via \textsf{CCG}+\textsf{BST} (S1), pre-fault keyless \textsf{PACA} audit \texttt{ACCEPT} (S2), erasure/1-byte tamper \texttt{REJECT} (S3), exact CSV recovery via \textsf{AER} and write-back (S4), fresh-nonce \textsf{PACA} re-audit reusing original tags (S5), and over-threshold erasure returning $\bot$ (S6). ARC-Audit ($\beta{=}0.10$) and ARC-Audit ($\beta{=}0.30$) pass all six stages (100\%) with no re-tagging and no external directory (41.77 and 47.25 MiB cloud storage, 6.13 KiB median audit traffic); on the 65 cases with $U(T)\setminus D(T)\neq\varnothing$, unreferenced-dictionary erasure preserves 100\% recovery under ARC-Audit ($\beta{=}0.10$) vs.\ 0\% under ARC-Audit (Conservative). BA-FGDIA~\cite{Liu2025FineGrained} (271.29 MiB, 2.36 MiB index) and MixAudit~\cite{Pan2026} (694.47 MiB via per-sector keys, 0.26 MiB index) detect 100\% of faults (S2/S3) without native erasure coding (S4/S5 = 0\%), while CRMRDA~\cite{Li2026MultiReplica} passes all six stages via 3-replica storage at 826.84 MiB ($19.9\times$ the storage of ARC-Audit at $\beta{=}0.10$). FiDD+RepEC+ (56.35 MiB) and MPA+TREAT (45.94 MiB, 34.66 KiB traffic) pass all stages yet require a 1,035.60 MiB directory.
-
-\begin{table}[t]\centering\scriptsize
-\caption{END-TO-END SIX-STAGE LIFECYCLE VERIFICATION ACROSS 7 HAI BATCHES (RQ4)}\label{tab:lifecycle}
-\setlength{\tabcolsep}{2.0pt}
-\begin{tabular}{@{}lrrrrrrr@{}}\toprule
-Scheme & Cloud & ExtDir & S2/3 & S4 & S5 & S6 & Retag? \\
- & (MiB) & (MiB) & (\%) & (\%) & (\%) & (\%) & \\\midrule
-\textbf{ARC ($\beta{=}0.10$)} & \textbf{41.77} & \textbf{0.00} & \textbf{100} & \textbf{100} & \textbf{100} & \textbf{100} & \textbf{No}\\
-\textbf{ARC ($\beta{=}0.30$)} & \textbf{47.25} & \textbf{0.00} & \textbf{100} & \textbf{100} & \textbf{100} & \textbf{100} & \textbf{No}\\
-ARC (Conserv.) & 41.77 & 0.00 & 100 & 100 & 100 & 100 & No\\
-ARC (NoEC) & 38.32 & 0.00 & 100 & 0 & 0 & 100 & No\\
-BA-FGDIA~\cite{Liu2025FineGrained} & 271.29 & 2.36 & 100 & 0 & 0 & 100 & No\\
-MixAudit~\cite{Pan2026} & 694.47 & 0.26 & 100 & 0 & 0 & 100 & No\\
-CRMRDA~\cite{Li2026MultiReplica} & 826.84 & 0.00 & 100 & 100 & 100 & 100 & No\\
-FiDD+RepEC+ & 56.35 & 1,035.60 & 100 & 100 & 100 & 100 & No\\
-MPA+TREAT & 45.94 & 1,035.60 & 100 & 100 & 100 & 100 & No\\\bottomrule
+\begin{table*}[t]\centering\scriptsize
+\caption{POST-INITIALIZATION END-TO-END LIFECYCLE PERFORMANCE (S2$\to$S5) ACROSS 7 HAI BATCHES (RQ4, CPU 0)}\label{tab:lifecycle}
+\setlength{\tabcolsep}{3.6pt}
+\renewcommand{\arraystretch}{0.84}
+\begin{tabular}{@{}lrrrrrrrrrr@{}}\toprule
+Scheme & S2 & S3 & S4 & S5 & Total & Tot.\ (\texttt{blst}) & Audit & S4 DL+WB & Tot.\ Wire & Resident \\
+ & (ms) & (ms) & (ms) & (ms) & (ms) & (ms) & (KiB/rd) & (KiB) & (KiB) & (MiB) \\\midrule
+\multicolumn{11}{@{}l}{\textit{Batch Cohort Scale $r{=}16$}} \\
+\textbf{ARC-Audit ($\beta{=}0.30$)} & 6,150.77 & 5,486.78 & \textbf{17.29} & 5,468.12 & 17,046.13 & \textbf{67.00} & 7.38 & 2,276.00 & \textbf{2,297.91} & \textbf{47.25} \\
+\textbf{ARC-Audit ($\beta{=}0.10$)} & 5,553.66 & 5,509.23 & \textbf{17.24} & 5,529.20 & 16,609.33 & \textbf{67.72} & 7.38 & 2,276.00 & \textbf{2,297.91} & \textbf{41.77} \\
+ARC (Conserv., $\beta{=}0.10$) & 5,435.91 & 5,503.22 & 18.32 & 5,490.69 & 16,447.58 & 68.25 & 7.38 & 2,548.00 & 2,570.15 & 41.77 \\
+FiDD+RepEC+ & 5,009.92 & 5,013.74 & 21.51 & 4,956.59 & 15,242.04 & 66.89 & 6.85 & 2,284.00 & 2,304.54 & 1,091.95 \\
+MPA+TREAT & 5,121.13 & 5,109.58 & 53.22 & 5,082.16 & 15,417.83 & 86.26 & 229.16 & 11,348.00 & 12,035.47 & 1,081.53 \\
+SearchAudit+RampDedup & 6,628.13 & 2,380.29 & 59.58 & 6,694.73 & 15,942.30 & 354.47 & 146.58 & 4,548.88 & 4,972.61 & 2,923.59 \\
+CRMRDA~\cite{Li2026MultiReplica} & 746.90 & 745.20 & 1.29 & 748.69 & 2,242.85 & 2,242.85 & 2.07 & 143.05 & 149.25 & 826.84 \\\midrule
+\multicolumn{11}{@{}l}{\textit{Batch Cohort Scale $r{=}256$}} \\
+\textbf{ARC-Audit ($\beta{=}0.30$)} & 11,713.69 & 11,639.98 & \textbf{98.67} & 11,689.71 & 35,193.60 & \textbf{198.81} & 13.59 & 5,656.00 & \textbf{5,696.78} & \textbf{47.25} \\
+\textbf{ARC-Audit ($\beta{=}0.10$)} & 11,582.31 & 11,578.93 & \textbf{98.43} & 11,597.34 & 34,860.94 & \textbf{198.49} & 13.59 & 5,656.00 & \textbf{5,696.78} & \textbf{41.77} \\
+ARC (Conserv., $\beta{=}0.10$) & 11,575.31 & 11,555.51 & 98.93 & 11,610.91 & 34,814.91 & 198.64 & 13.59 & 5,656.00 & 5,696.78 & 41.77 \\
+FiDD+RepEC+ & 11,481.01 & 12,033.73 & 105.62 & 11,478.10 & 35,098.22 & 205.40 & 11.82 & 5,664.00 & 5,699.46 & 1,091.95 \\
+MPA+TREAT & 11,828.76 & 11,601.78 & 186.03 & 11,694.16 & 35,709.46 & 244.50 & 570.81 & 28,248.00 & 29,960.43 & 1,081.53 \\
+SearchAudit+RampDedup & 108,764.20 & 34,436.89 & 206.39 & 108,769.51 & 252,236.22 & 4,895.75 & 2,346.49 & 11,312.19 & 18,080.00 & 2,923.59 \\
+CRMRDA~\cite{Li2026MultiReplica} & 1,450.46 & 1,450.78 & 6.90 & 1,453.64 & 4,361.72 & 4,361.72 & 8.30 & 1,409.40 & 1,434.29 & 826.84 \\\bottomrule
 \end{tabular}
-\tabnote{70 cases/scheme over 7 batches ($r\in\{1,16\}$; 630 observations). Adapters strip consensus (\texttt{py-ecc} BLS12-381; 2048-bit RSA for CRMRDA). ARC: ARC-Audit (S1=\textsf{CCG}+\textsf{BST}, S2/S3/S5=\textsf{PACA}, S4/S6=\textsf{AER}). Unreferenced-dict erasure (65/70 cases): 100\% ARC ($\beta{=}0.10$) vs.\ 0\% ARC (Conserv.).}
-\end{table}
+\tabnote{Medians over 21 cases/(scheme,$r$) across 7 HAI batches (294 obs.; 100\% S2--S5 pass, zero re-tagging). S2/S3/S5 use \texttt{py-ecc} BLS12-381 (2048-bit RSA for CRMRDA); Tot.\ (\texttt{blst}) = Rust \texttt{blst} audits + S4 (RSA for CRMRDA). Audit = per-round wire (equal in S2/S3/S5); Tot.\ Wire $=3{\times}\text{Audit}+\text{S4 DL+WB}$; Resident = 7-batch cloud + dir.\ (0/1,035.6/2,882.4 MiB for ARC+CRMRDA / FiDD+MPA / SearchAudit).}
+\vspace{-6pt}
+\end{table*}
+
+\subsection{RQ4: End-to-End Lifecycle Verification and Performance}\label{sec:rq4}
+We first verify the six-stage lifecycle across all seven HAI batches (70 cases/scheme, $r\in\{1,16\}$; 630 observations, 3,780 assertions): \textsf{CCG}+\textsf{BST} sealing (S1), keyless \textsf{PACA} \texttt{ACCEPT} (S2), erasure/1-byte tamper \texttt{REJECT} (S3), exact \textsf{AER} recovery and write-back (S4), fresh-nonce re-audit reusing original tags (S5), and over-threshold erasure returning $\bot$ (S6). ARC-Audit ($\beta{=}0.10, 0.30$) passes all six stages (100\%) with zero re-tagging and zero external directory; across the 65 cases with $U(T)\setminus D(T)\neq\varnothing$, unreferenced-dictionary erasure preserves 100\% recovery under ARC-Audit ($\beta{=}0.10$) vs.\ 0\% under ARC-Audit (Conservative). By contrast, BA-FGDIA~\cite{Liu2025FineGrained} (271.29 MiB cloud, 2.36 MiB index), MixAudit~\cite{Pan2026} (694.47 MiB, 0.26 MiB index), and ARC (NoEC) (38.32 MiB) detect 100\% of faults (S2/S3) yet lack native erasure coding (S4/S5 = 0\%).
+
+Table~\ref{tab:lifecycle} benchmarks post-initialization S2$\to$S5 runtime and data overhead across the seven full-loop schemes on pinned \texttt{CPU 0} (warm archives, $r\in\{16,256\}$, 294 observations; 100\% S2--S5 pass, zero re-tagging). Under native \texttt{blst} audit timing at $r{=}256$, ARC-Audit ($\beta{=}0.30$) completes S2$\to$S5 in 198.81 ms (67.00 ms at $r{=}16$), beating FiDD+RepEC+ (205.40 ms), MPA+TREAT (244.50 ms), CRMRDA~\cite{Li2026MultiReplica} (4,361.72 ms, $21.9\times$ slower), and SearchAudit+RampDedup (4,895.75 ms, $24.6\times$ slower); its S4 repair (17.29/98.67 ms) also outperforms all three deduplicated composite baselines ($1.07\times$--$3.45\times$ faster). At $r{=}256$, ARC-Audit's total wire transfer (5,696.8 KiB) edges out FiDD+RepEC+ (5,699.5 KiB) and cuts traffic by $5.26\times$ vs.\ MPA+TREAT (29,960.4 KiB) and $3.17\times$ vs.\ SearchAudit+RampDedup (18,080.0 KiB). Crucially, ARC-Audit needs only 41.77--47.25 MiB total resident storage (cloud + directory), vs.\ 826.84 MiB for 3-replica CRMRDA ($17.5\times$--$19.8\times$), 1,081.53--1,091.95 MiB for MPA+TREAT and FiDD+RepEC+ ($22.9\times$--$26.1\times$), and 2,923.59 MiB for SearchAudit+RampDedup ($61.9\times$--$70.0\times$).
 
 \section{Conclusion and Future Work}
-We presented ARC-Audit, a framework that unifies public integrity auditing and authenticated record recovery over shared-compressed IIoT data through a single signed layout. Without decryption keys, a public verifier builds an authenticated recovery closure (ARC) covering all potential dictionary dependencies and verifies a fresh aggregate proof (PACA). Conversely, an authorized retriever authenticates and decrypts references first to resolve exact dependencies (AER) while enforcing identical integrity checks on directly fetched and RS-repaired ciphertext pages. Across two full HAI segments (seven daily batches), ARC-Audit's CCG encoder reduced sealed cloud storage by 13.9\%--19.4\% relative to Block-CZ-256 and by 35.5\%--53.2\% relative to EntroGD and GreedyGD, while PACA achieved 39$\times$--69$\times$ lower 256-target online audit traffic than MPA and SearchAudit without external directories. Under 5\% erasures, exact retrieval improved recovery by 4.0 and 3.6 percentage points over conservative retrieval, full-coverage ARC-Audit ($1.26\times$ storage) outperformed TREAT and RepEC+, and ARC-Audit passed all six lifecycle stages (100\%) using 19.9$\times$ less storage than CRMRDA.
+We presented ARC-Audit, unifying public integrity auditing and authenticated record recovery over shared-compressed IIoT data via a single signed layout. Keyless verifiers build an authenticated recovery closure (ARC) over potential dictionary dependencies to verify a fresh aggregate proof (PACA), whereas authorized retrievers decrypt references first to resolve exact dependencies (AER) under uniform checks on direct and RS-repaired pages. Across two HAI segments (seven batches), CCG cut sealed cloud storage by 13.9\%--19.4\% vs.\ Block-CZ-256 and 35.5\%--53.2\% vs.\ EntroGD/GreedyGD, while PACA reduced 256-target audit traffic by 39$\times$--69$\times$ vs.\ MPA and SearchAudit without external directories. Under 5\% erasures, exact retrieval gained 3.6--4.0 pp over conservative retrieval, full-coverage ARC-Audit ($1.26\times$) outperformed TREAT and RepEC+, and ARC-Audit passed all six lifecycle stages (100\%) with 19.9$\times$ less storage than CRMRDA and 198.81 ms native-\texttt{blst} S2$\to$S5 runtime at $r{=}256$.
 
-Future work will extend ARC-Audit to dynamic record appends, cross-batch dictionary reuse, and Merkle-authenticated manifest slicing for memory-constrained edge verifiers. We also plan to evaluate correlated failure models across heterogeneous IIoT datasets and integrate oblivious retrieval to hide BaseID-driven page-access traces.
+Future work will add dynamic record appends, cross-batch dictionary reuse, Merkle-authenticated manifest slicing for edge verifiers, correlated failure evaluations across heterogeneous IIoT datasets, and oblivious retrieval to hide BaseID-driven access traces.
 
 \def\IEEEbibitemsep{0pt}\bibliographystyle{IEEEtran}
 \bibliography{IEEEabrv,bstcontrol,references}
