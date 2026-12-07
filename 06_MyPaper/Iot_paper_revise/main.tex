@@ -23,8 +23,8 @@
 \newenvironment{algorithm}[1][t]{\@float{algorithm}[#1]%
   \long\def\@makecaption##1##2{%
     \par\hrule height .8pt\kern2pt
-    {\normalfont\normalsize\noindent\textbf{##1:} ##2\par}%
-    \kern2pt\hrule height .8pt\kern2pt}%
+    {\normalfont\small\noindent\textbf{##1:} ##2\par}%
+    \kern2pt\hrule height .5pt\kern2pt}%
 }{\end@float}
 \makeatother
 \newcommand{\ARC}{ARC-Audit}
@@ -41,7 +41,7 @@
 \newenvironment{claimproof}{\par\noindent\emph{Proof. }\ignorespaces
 }{\hfill\textit{Q.E.D.}\par\smallskip}
 \newcounter{algline}
-\newcommand{\al}{\stepcounter{algline}\thealgline:}
+\newcommand{\al}{\stepcounter{algline}{\scriptsize\thealgline:}}
 \newcommand{\tabnote}[1]{\par\smallskip\parbox{\linewidth}{\footnotesize #1}}
 \title{ARC-Audit: Dependency-Aware Auditing and\\Record Recovery via Authenticated Recovery\\Closures for Industrial IoT Data}
 \author{Anonymous Author(s)}
@@ -183,12 +183,13 @@ $\operatorname{Config}(X,G)$ stably sorts the bits of $G$ by increasing empirica
 \emph{Sample-ranked, full-data-confirmed grouping.}
 Over the nonconstant fields $\mathcal F_{\rm nc}(\Sigma)$, \textsf{CCG} (Algorithm~\ref{alg:grouping}) ranks candidate merges ($G_a\mathbin{\|}G_b$, ordered concatenation) on a fixed sample $I$ (via sample cost $C_m$) to avoid full-data scans of low-yield pairs yet confirms every accepted merge against exact full-input serialized gain ($\Delta_{\mathrm{full}}>0$) and headerless payload gain ($\Delta_P>0$). Versioned pair tracking ($J$) and bounded priority deferrals ($d_{\max}=8$) prevent stalling under refreshed gains. Because each accepted merge strictly reduces both $C$ and $C_{\mathrm{pay}}$ and decreases $|\mathcal G|$ by one, \textsf{CCG} terminates in at most $g_0-1$ merges from $g_0=|\mathcal F_{\rm nc}(\Sigma)|$ singletons; final cloud storage (Eq.~\eqref{eq:cloud-cost}) additionally accounts for AEAD framing, tags, and the manifest.
 
-\begin{algorithm}[t]\centering\small\setcounter{algline}{0}
+\begin{algorithm}[t]\centering\footnotesize\setcounter{algline}{0}
 \caption{Cost-Confirmed Grouping (\textsf{CCG}).}\label{alg:grouping}
-\begin{tabular}{@{}r@{\enspace} >{\raggedright\arraybackslash}p{.88\columnwidth}@{}}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{@{}r@{\hspace{5pt}}>{\raggedright\arraybackslash\hangindent=1.1em\hangafter=1}p{.91\columnwidth}@{}}
 \multicolumn{2}{@{}p{\columnwidth}@{}}{\textbf{Require:} $X\in\mathcal R^n$, schema $\Sigma$, sample $I\subseteq[n]$, cap $\rho\in(0,1]$, $d_{\max}$.}\\
-\multicolumn{2}{@{}p{\columnwidth}@{}}{\textbf{Ensure:} Logical container $F$, public layout $\mathcal L$.}\\
-\al & $\mathcal G\gets\{\{f\}:f\in\mathcal F_{\rm nc}(\Sigma)\}$;\ $J\gets\varnothing$;\ $Q\gets\varnothing$;\ $\mathrm{ver}(G)\gets 0\ (\forall G\in\mathcal G)$.\\
+\multicolumn{2}{@{}p{\columnwidth}@{}}{\textbf{Ensure:} Logical container $F$, public layout $\mathcal L$.}\\\midrule
+\al & $\mathcal G\gets\{\{f\}:f\in\mathcal F_{\rm nc}(\Sigma)\}$;\ $J,Q\gets\varnothing$;\ $\mathrm{ver}(G)\gets 0\ (\forall G\in\mathcal G)$.\\
 \al & $\forall G\in\mathcal G$: $c_G\gets\operatorname{Config}(X,G;\rho)$;\ $\widehat c_G\gets\operatorname{Config}(X_I,G;\rho)$.\\
 \al & $\forall\{G_a,G_b\}\subseteq\mathcal G\ (a<b)$: $\widehat\Delta\gets C_m(G_a)+C_m(G_b)-C_m(G_a\mathbin{\|}G_b)$;\\
     & \hspace*{1em}\textbf{if} $\widehat\Delta>0$ \textbf{then} $e\gets(G_a,G_b,0,0)$;\ $d_e\gets 0$;\ $\operatorname{Push}(Q,(e,\widehat\Delta))$.\\
@@ -225,12 +226,13 @@ B_{\rm cloud}=B_{\rm cipher}+B_{\rm tags}+B_{\rm manifest},
 \end{equation}
 where $B_{\rm cipher}$ includes AEAD framing, $B_{\rm tags}=48N$, and $B_{\rm manifest}$ includes public parameters. Owner-side private state and deployed sidecar bytes are accounted for separately.
 
-\begin{algorithm}[t]\centering\small\setcounter{algline}{0}
+\begin{algorithm}[t]\centering\footnotesize\setcounter{algline}{0}
 \caption{Batch Sealing and Tagging (\textsf{BST}).}\label{alg:seal}
-\begin{tabular}{@{}r@{\enspace} >{\raggedright\arraybackslash}p{.88\columnwidth}@{}}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{@{}r@{\hspace{5pt}}>{\raggedright\arraybackslash\hangindent=1.1em\hangafter=1}p{.91\columnwidth}@{}}
 \multicolumn{2}{@{}p{\columnwidth}@{}}{\textbf{Require:} Logical container $F$, layout $\mathcal L$, domain $\mathrm{dom}$, slice cap $P_0{=}4{,}068$.}\\
-\multicolumn{2}{@{}p{\columnwidth}@{}}{\textbf{Ensure:} $\{C_p\}_{p=0}^{N-1}$, $\{\tau_p\}_{p=0}^{N-1}$, $(M,\sigma_M)$, client pin $\mathsf{pin}_b$.}\\
-\al & $b\xleftarrow{\$}\{0,1\}^{256}$;\ $k_m\xleftarrow{\$}\{0,1\}^{256}$;\ $k_b\gets\operatorname{HKDF\text{-}SHA256}(k_m,b,\texttt{ARC/ENC/v1})$.\\
+\multicolumn{2}{@{}p{\columnwidth}@{}}{\textbf{Ensure:} $\{C_p\}_{p=0}^{N-1}$, $\{\tau_p\}_{p=0}^{N-1}$, $(M,\sigma_M)$, client pin $\mathsf{pin}_b$.}\\\midrule
+\al & $b,k_m\xleftarrow{\$}\{0,1\}^{256}$;\ $k_b\gets\operatorname{HKDF\text{-}SHA256}(k_m,b,\texttt{ARC/ENC/v1})$.\\
 \al & $x\xleftarrow{\$}\mathbb F_q^*$;\ $Y\gets xg_2$;\ $\{u_j\gets H_{\mathbb G_1}(\mathsf{pp},j)\}_{j=1}^{s}$;\ $(sk_{\rm sig},pk_{\rm sig})\gets\operatorname{Sig.KeyGen}()$.\\
 \al & $N\gets\lceil |F|/P_0\rceil$;\ $\mathsf{pp}\gets(Y,\{u_j\}_{j=1}^{s})$.\\
 \al & \textbf{for} $p=0,\dots,N-1$ \textbf{do}\\
@@ -271,11 +273,12 @@ and the verifier validates framing, subgroup membership, and scalar ranges befor
 e(\sigma,g_2)=e\left(\sum_{p\in U}\nu_pH(W_p)+\sum_j\mu_ju_j,Y\right).
 \end{equation}
 
-\begin{algorithm}[t]\centering\small\setcounter{algline}{0}
+\begin{algorithm}[t]\centering\footnotesize\setcounter{algline}{0}
 \caption{Public Aggregate Closure Audit (\textsf{PACA}).}\label{alg:audit}
-\begin{tabular}{@{}r@{\enspace} >{\raggedright\arraybackslash}p{.88\columnwidth}@{}}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{@{}r@{\hspace{5pt}}>{\raggedright\arraybackslash\hangindent=1.1em\hangafter=1}p{.91\columnwidth}@{}}
 \multicolumn{2}{@{}p{\columnwidth}@{}}{\textbf{Require:} Targets $T$, manifests $\{(M_b,\sigma_{M_b})\}$, pins $\{\mathsf{pin}_b=(pk_{{\rm sig},b},h_{M,b})\}$.}\\
-\multicolumn{2}{@{}p{\columnwidth}@{}}{\textbf{Ensure:} \texttt{ACCEPT} or \texttt{REJECT}.}\\
+\multicolumn{2}{@{}p{\columnwidth}@{}}{\textbf{Ensure:} \texttt{ACCEPT} or \texttt{REJECT}.}\\\midrule
 \al & \textbf{if} $T=\varnothing$ \textbf{then return} \texttt{REJECT};\ partition $T=\bigsqcup_{b\in\mathcal B_T}T_b$.\\
 \al & \textbf{for each} $b\in\mathcal B_T$ \textbf{do}\\
 \al & \hspace*{1em}\textit{// Verifier: manifest authentication \& closure planning}\\
@@ -283,10 +286,10 @@ e(\sigma,g_2)=e\left(\sum_{p\in U}\nu_pH(W_p)+\sum_j\mu_ju_j,Y\right).
     & \hspace*{2em}\textbf{return} \texttt{REJECT}.\\
 \al & \hspace*{1em}$U_b\gets\operatorname{SortUnique}\!\bigl(\bigcup_{i\in T_b}(S_b\cup L_b(i)\cup\bigcup_g(R_{b,g}(i)\cup V_{b,g}(i)\cup\mathcal P_{b,g}^{\rm dict}))\bigr)$.\\
 \al & \hspace*{1em}$\eta_b\xleftarrow{\$}\{0,1\}^{256}$;\ $\mathsf{ctx}_b\gets H_{\rm dig}(h_{M,b}\|\mathsf{fp}(\mathsf{pp}_b)\|T_b\|U_b\|\mathrm{policy}\|\mathrm{sid}\|\eta_b)$.\\
-\al & \hspace*{1em}$\forall p\in U_b$: $\nu_p\gets\operatorname{Expand}_{\mathbb F_q^*}(\mathsf{ctx}_b,p)$;\ send $\mathsf{chal}_b=(b,T_b,U_b,\eta_b)$ to CSP.\\
+\al & \hspace*{1em}$\forall p\in U_b$: $\nu_p\gets\operatorname{Expand}_{\mathbb F_q^*}(\mathsf{ctx}_b,p)$;\ \textbf{send} $\mathsf{chal}_b=(b,T_b,U_b,\eta_b)$ to CSP.\\
 \al & \hspace*{1em}\textit{// CSP: aggregate proof generation}\\
 \al & \hspace*{1em}$\sigma_b\gets\sum_{p\in U_b}\nu_p\tau_p\in\mathbb G_1$;\ $\mu_{b,j}\gets\sum_{p\in U_b}\nu_pm_{p,j}\bmod q\ (\forall j\in[1,s])$.\\
-\al & \hspace*{1em}Return $\pi_b=(\sigma_b,\boldsymbol\mu_b,\mathsf{ctx}'_b)$ to Verifier.\\
+\al & \hspace*{1em}\textbf{send} $\pi_b=(\sigma_b,\boldsymbol\mu_b,\mathsf{ctx}'_b)$ to Verifier.\\
 \al & \hspace*{1em}\textit{// Verifier: encoding checks \& pairing verification}\\
 \al & \hspace*{1em}\textbf{if} $\mathsf{ctx}'_b\neq\mathsf{ctx}_b \lor \sigma_b\notin\mathbb G_1 \lor \exists j:\mu_{b,j}\notin[0,q)$ \textbf{then return} \texttt{REJECT}.\\
 \al & \hspace*{1em}\textbf{if} $e(\sigma_b,g_2)\neq e\bigl(\sum_{p\in U_b}\nu_p H(W_p)+\sum_{j=1}^{s}\mu_{b,j}u_j,\,Y_b\bigr)$ \textbf{then return} \texttt{REJECT}.\\
@@ -303,11 +306,12 @@ Each serialized aggregate proof occupies $4+2+48+133\cdot32=4{,}310$ B per batch
 \emph{Budgeted RS$(10,8)$ ciphertext protection.}
 A systematic RS$(10,8)$ sidecar over $\mathbb F_{256}$ groups eight ciphertext pages per stripe and stores two 4,096-byte parity shards (leaving original ciphertexts intact, virtually zero-padding short pages to 4,096 B, and declaring virtual zero slots for partial stripes). Parity covers complete ciphertexts including nonces and AEAD tags, and a signed sidecar binds the parent snapshot, stripe membership, and parity digests.
 
-\begin{algorithm}[t]\centering\small\setcounter{algline}{0}
+\begin{algorithm}[t]\centering\footnotesize\setcounter{algline}{0}
 \caption{Authenticated Exact Recovery (\textsf{AER}).}\label{alg:recovery}
-\begin{tabular}{@{}r@{\enspace} >{\raggedright\arraybackslash}p{.88\columnwidth}@{}}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{@{}r@{\hspace{5pt}}>{\raggedright\arraybackslash\hangindent=1.1em\hangafter=1}p{.91\columnwidth}@{}}
 \multicolumn{2}{@{}p{\columnwidth}@{}}{\textbf{Require:} $T$, key $k_b$, $(M,\sigma_M,\mathsf{pin}_b)$, optional sidecar $(M_R,\sigma_R,\mathsf{pin}_R)$.}\\
-\multicolumn{2}{@{}p{\columnwidth}@{}}{\textbf{Ensure:} Decoded records $\{\widehat r_i\}_{i\in T}$ or $\bot$.}\\
+\multicolumn{2}{@{}p{\columnwidth}@{}}{\textbf{Ensure:} Decoded records $\{\widehat r_i\}_{i\in T}$ or $\bot$.}\\\midrule
 \al & \textbf{if} $T=\varnothing \lor H_{\rm dig}(M)\neq h_M \lor \operatorname{Sig.Verify}_{pk_{\rm sig}}(M,\sigma_M)=0$ \textbf{then return} $\bot$.\\
 \al & \textbf{if} $M_R\neq\bot \land (H_{\rm dig}(M_R)\neq h_R \lor \operatorname{Sig.Verify}_{pk_R}(M_R,\sigma_R)=0 \lor M_R.h_M\neq h_M)$\\
     & \hspace*{1em}\textbf{then return} $\bot$.\\
@@ -319,14 +323,14 @@ A systematic RS$(10,8)$ sidecar over $\mathbb F_{256}$ groups eight ciphertext p
 \al & \textit{// Stage 2: fetch remaining exact pages and decode}\\
 \al & \textbf{for each} $p\in D(T)\setminus\operatorname{dom}(\mathcal C)$ \textbf{do} $F_p\gets\operatorname{VerifiedOpen}(p)$;\ \textbf{if} $F_p=\bot$ \textbf{return} $\bot$;\ $\mathcal C[p]\gets F_p$.\\
 \al & \textbf{if} $\neg\operatorname{CheckFraming}(\mathcal C,\mathcal L)$ \textbf{then return} $\bot$;\ \textbf{return} $\{\operatorname{Decode}_i(\mathcal C)\}_{i\in T}$.\\\midrule
-\multicolumn{2}{@{}p{\columnwidth}@{}}{\textbf{Subroutine} $\operatorname{VerifiedOpen}(p)$:}\\
-\al & Fetch $C'_p$;\ \textbf{if} $C'_p=\bot \lor H_{\rm dig}(C'_p)\neq d_p.\mathrm{dig}$ \textbf{then}\hfill\textit{// RS$(10,8)$ repair}\\
+\multicolumn{2}{@{}p{\columnwidth}@{}}{\textbf{Subroutine} $\operatorname{VerifiedOpen}(p)$ \textit{(direct fetch with optional RS$(10,8)$ repair)}:}\\
+\al & Fetch $C'_p$;\ \textbf{if} $C'_p=\bot \lor H_{\rm dig}(C'_p)\neq d_p.\mathrm{dig}$ \textbf{then}\\
 \al & \hspace*{1em}\textbf{if} $M_R=\bot \lor p\notin\mathcal P_{\rm prot}$ \textbf{then return} $\bot$.\\
 \al & \hspace*{1em}$J\gets\{q\in S(p):H_{\rm dig}(C'_q)=h_q\}\cup S_{\rm zero}(p)$;\ \textbf{if} $|J|<8$ \textbf{then return} $\bot$.\\
 \al & \hspace*{1em}$\forall t\in[0,4096): d_t\gets G_J^{-1}c_{J,t}$ over $\mathbb F_{256}$;\ $C'_p\gets\operatorname{Trunc}_{\ell(p)}(d^{(p)})$.\\
 \al & \textbf{if} $|C'_p|\neq\ell(p) \lor H_{\rm dig}(C'_p)\neq d_p.\mathrm{dig}$ \textbf{then return} $\bot$.\\
 \al & Parse $C'_p=N'_p\|\widetilde C_p$;\ \textbf{if} $N'_p\neq\operatorname{Encode}_{96}(p)$ \textbf{then return} $\bot$.\\
-\al & \textbf{return} $\mathsf{Dec}_{k_b}(N'_p,\widetilde C_p,A_p)$.\hfill\textit{// $\bot$ on AEAD tag failure}\\\bottomrule
+\al & \textbf{return} $\mathsf{Dec}_{k_b}(N'_p,\widetilde C_p,A_p)$ \textit{($\bot$ on AEAD tag failure)}.\\\bottomrule
 \end{tabular}\end{algorithm}
 
 Given a per-batch budget fraction $\beta$, protection policies (Dictionary, Uniform, Freq-Dict) rank pages into a common admitted stripe count $s_R$ satisfying
