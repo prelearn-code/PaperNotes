@@ -33,6 +33,11 @@
   \refstepcounter{proposition}\par\smallskip\noindent
   \textbf{Proposition~\theproposition\ (#1). }\ignorespaces
 }{\par\smallskip}
+\newcounter{theorem}
+\newenvironment{theorem}[1]{%
+  \refstepcounter{theorem}\par\smallskip\noindent
+  \textbf{Theorem~\thetheorem\ (#1). }\ignorespaces
+}{\par\smallskip}
 \newenvironment{claimproof}{\par\noindent\emph{Proof. }\ignorespaces
 }{\hfill\textit{Q.E.D.}\par\smallskip}
 \newcounter{algline}
@@ -331,35 +336,48 @@ B_{\rm side,b}=8{,}192s_R+|M_R|+128\leq\left\lfloor\beta B_{\rm cipher,b}\right\
 where $|M_R|$ is the serialized sidecar manifest size and 128 B covers its signature, key, and pin; $S_{\rm zero}(p)$ denotes declared virtual zero slots in $p$'s stripe. As detailed in $\operatorname{VerifiedOpen}(p)$ (Algorithm~\ref{alg:recovery}), repaired pages pass the same length, digest, nonce, and AEAD checks as directly fetched pages before caching.
 
 \section{Security and Recoverability Analysis}\label{sec:security}
-Let $C_p$ and $F_p$ denote the genuine ciphertext and plaintext slice of page $p$ in the expected snapshot under the model in Section~\ref{sec:model}.
+Let $C_p$ and $F_p$ denote the genuine ciphertext and plaintext slice of page $p$ in the expected snapshot under Section~\ref{sec:model}.
 
 \subsection{Correctness, Closure Coverage, and Recoverability}\label{sec:representation-proof}\label{sec:closure-proof}\label{sec:recovery-condition}
 \begin{proposition}{Correct decoding and closure coverage}\label{prop:representation}\label{prop:closure}
-For a correctly constructed batch, the original dependency pages suffice to decode the target records, and $D(T)\subseteq U(T)$ for every valid target set $T$.
+For a valid batch, the original dependency pages deterministically reconstruct the target records, and $D(T)\subseteq U(T)$ for every valid target set $T$.
 \end{proposition}
 \begin{claimproof}
-For record $i$ and GD group $g$ with base-bit positions $I_g$ and complement $J_g$, let $x_{i,g}$ denote its concatenated group bits, $\mathrm{ID}_{i,g}$ its BaseID, $B_{g,\mathrm{ID}_{i,g}}$ the indexed base, and $d_{i,g}$ its deviation; the encoder writes $x_{i,g}[I_g]=B_{g,\mathrm{ID}_{i,g}}$ and $x_{i,g}[J_g]=d_{i,g}$. Reassembling complementary positions, reversing exact decimal scaling, and reading RAW, constant, timestamp, and label fields deterministically reconstructs $r_i$. Moreover, each referenced dictionary row interval $L_{g,\mathrm{ID}_{i,g}}$ lies within group $g$'s full dictionary bit interval $L_g^{\mathrm{dict}}$, so $\Phi_{\mathcal L}(L_{g,\mathrm{ID}_{i,g}})\subseteq\Phi_{\mathcal L}(L_g^{\mathrm{dict}})$; since both policies include identical structure, reference, local-data, and label pages, taking unions over groups and targets yields $\mathcal D_{\mathcal L}(i)\subseteq K_{\mathcal L}(i)$ and $D(T)\subseteq U(T)$.
+For record $i$ and GD group $g$ with base-bit positions $I_g$ and complement $J_g$, the encoder writes $x_{i,g}[I_g]=B_{g,\mathrm{ID}_{i,g}}$ and $x_{i,g}[J_g]=d_{i,g}$; reassembling $I_g\cup J_g$ and reversing decimal scaling reconstructs $r_i$. Since each referenced dictionary row lies in group $g$'s full dictionary interval,
+\begin{equation}
+L_{g,\mathrm{ID}_{i,g}}\subseteq L_g^{\mathrm{dict}}
+\ \Longrightarrow\
+\Phi_{\mathcal L}(L_{g,\mathrm{ID}_{i,g}})\subseteq\Phi_{\mathcal L}(L_g^{\mathrm{dict}}).
+\end{equation}
+Because both policies share $S$, $L(i)$, $R_g(i)$, and $V_g(i)$, taking unions over $g$ and $i\in T$ yields $\mathcal D_{\mathcal L}(i)\subseteq K_{\mathcal L}(i)$ and $D(T)\subseteq U(T)$.
 \end{claimproof}
 
-\emph{Conditional recovery and dependency selection.} For a fixed authenticated protection layout, let $\mathcal A_0$ be the directly available genuine original pages, $\mathcal P_{\rm prot}$ the protected pages, $S(p)$ the ten stripe slots containing $p$, and $\mathcal V$ the available authenticated slots (including declared virtual zeros). Define $\mathcal A_{\rm eff}=\mathcal A_0\cup\{p\in\mathcal P_{\rm prot}:|S(p)\cap\mathcal V|\geq8\}$.
+Let $\mathcal A_0$ be directly available genuine pages, $\mathcal P_{\rm prot}$ protected pages, $S(p)$ the ten stripe slots containing $p$, $\mathcal V$ available authenticated slots (including declared virtual zeros), and $\mathcal A_{\rm eff}=\mathcal A_0\cup\{p\in\mathcal P_{\rm prot}:|S(p)\cap\mathcal V|\geq8\}$.
 
 \begin{proposition}{Sufficient recovery condition}\label{prop:recovery}
-If metadata are authentic, decryption keys are correct, and
+Under authentic metadata and valid decryption keys, if
 \begin{equation}\label{eq:recovery-condition}
 D(T)\subseteq\mathcal A_{\rm eff},
 \end{equation}
-then Exact recovery succeeds and returns the canonical records $\mathbf r_T$.
+then Exact recovery (\textsf{AER}) returns the canonical records $\mathbf r_T$.
 \end{proposition}
 \begin{claimproof}
-Under the systematic RS$(10,8)$ generator $G\in\mathbb F_{256}^{10\times8}$, any eight distinct genuine stripe slots $J$ yield an invertible submatrix $G_J$; for each byte offset $t$, letting $d_t\in\mathbb F_{256}^{8}$ and $c_{J,t}\in\mathbb F_{256}^{8}$ denote the stripe's eight original bytes and the eight available slot bytes, $d_t=G_J^{-1}c_{J,t}$ recovers every original byte offset $t$; trimming to $\ell(p)$, digest checking, and AEAD decryption yield $F_p$ for all $p\in\mathcal A_{\rm eff}$. Since $D_0(T)\subseteq D(T)\subseteq\mathcal A_{\rm eff}$, Stage~1 authenticates and decrypts $D_0(T)$ to derive $D(T)$, Stage~2 opens all remaining pages in $D(T)$, and Proposition~\ref{prop:representation} ensures $\widehat{\mathbf r}_T=\operatorname{Decode}_T((F_p)_{p\in D(T)})=\mathbf r_T$.
+Under systematic RS$(10,8)$ generator $G\in\mathbb F_{256}^{10\times8}$, any eight genuine slots $J\subseteq S(p)\cap\mathcal V$ give an invertible $G_J$, so
+\begin{equation}
+\begin{aligned}
+d_t&=G_J^{-1}c_{J,t}\ (\forall t),\\
+F_p&=\operatorname{Open}_{k_b,N_p,A_p}\!\bigl(\operatorname{Trunc}_{\ell(p)}(d^{(p)})\bigr)
+\end{aligned}
+\end{equation}
+holds for every $p\in\mathcal A_{\rm eff}$. Since $D_0(T)\subseteq D(T)\subseteq\mathcal A_{\rm eff}$, Stage~1 opens $D_0(T)$ to resolve $D(T)$, Stage~2 opens $D(T)\setminus D_0(T)$, and Proposition~\ref{prop:representation} yields $\widehat{\mathbf r}_T=\operatorname{Decode}_T((F_p)_{p\in D(T)})=\mathbf r_T$.
 \end{claimproof}
-Because $D(T)\subseteq U(T)$, $U(T)\subseteq\mathcal A_{\rm eff}\Rightarrow D(T)\subseteq\mathcal A_{\rm eff}$. Whenever $D(T)\subseteq\mathcal A_{\rm eff}$ while an unreferenced dictionary page in $U(T)\setminus D(T)$ is unavailable, Exact succeeds whereas Conservative fails.
+Since $D(T)\subseteq U(T)$, $U(T)\subseteq\mathcal A_{\rm eff}\Rightarrow D(T)\subseteq\mathcal A_{\rm eff}$; if an unreferenced page in $U(T)\setminus D(T)$ is lost while $D(T)\subseteq\mathcal A_{\rm eff}$, Exact succeeds whereas Conservative fails.
 
 \subsection{Record Authenticity and Content Confidentiality}\label{sec:binding}\label{sec:conditional}\label{sec:confidentiality}
-\emph{Authenticated binding and returned-record authenticity.} Let $\mathrm{Sig}$ and $H_{\rm dig}$ denote the manifest signature scheme (Ed25519) and commitment hash function (SHA-256), respectively. Let $\mathsf{BadSig}$ denote acceptance of an unsigned canonical message under the trusted public key, and let $\mathsf{BadDig}$ denote acceptance of a manifest, page, or protection object differing from committed bytes under the same digest. The retriever selects the primary manifest using its trusted pin and checks the sidecar binding to the parent snapshot. When specified, it also verifies the protection layout identity.
+Let $\mathrm{Sig}$ (Ed25519) and $H_{\rm dig}$ (SHA-256) denote the manifest signature and commitment hash. Define $\mathsf{BadSig}$ (acceptance of an unsigned message under $pk_{\rm sig}$) and $\mathsf{BadDig}$ (acceptance of differing bytes matching a committed digest).
 
-\begin{proposition}{Returned-record authenticity}\label{prop:record-auth}
-Let $\mathsf{WrongRec}$ denote successful recovery with at least one record differing from its canonical value in the expected snapshot. For every probabilistic polynomial-time adversary, there exist reductions $\mathcal B_{\rm sig}$ and $\mathcal B_{\rm dig}$ such that
+\begin{theorem}{Returned-record authenticity}\label{prop:record-auth}
+Let $\mathsf{WrongRec}$ denote recovery acceptance with $\widehat{\mathbf r}_T\neq\mathbf r_T$. For every PPT adversary, there exist reductions $\mathcal B_{\rm sig}$ and $\mathcal B_{\rm dig}$ such that
 \begin{equation}\label{eq:record-auth}
 \begin{aligned}
 \Pr[\mathsf{WrongRec}]
@@ -368,37 +386,34 @@ Let $\mathsf{WrongRec}$ denote successful recovery with at least one record diff
 +\operatorname{Adv}^{\rm CR}_{H_{\rm dig}}(\mathcal B_{\rm dig}).
 \end{aligned}
 \end{equation}
-\end{proposition}
+\end{theorem}
 \begin{claimproof}
-Let $\mathsf{Good}=\neg(\mathsf{BadSig}\lor\mathsf{BadDig})$, and let $\operatorname{Open}_{k_b,N_p,A_p}$ denote AEAD decryption under $(k_b,N_p,A_p)$. Candidate pages $C'_p$ from direct retrieval or RS repair must match the manifest digest after identity, length, and context checks. Under $\mathsf{Good}$,
+Let $\mathsf{Good}=\neg(\mathsf{BadSig}\lor\mathsf{BadDig})$. Every directly fetched or RS-repaired page $C'_p$ must pass identity, length, and digest checks against the pinned manifest. Under $\mathsf{Good}$,
 \begin{equation}
 \begin{aligned}
 H_{\rm dig}(C'_p)=H_{\rm dig}(C_p)&\ \Longrightarrow\ C'_p=C_p\\
 &\ \Longrightarrow\ \operatorname{Open}_{k_b,N_p,A_p}(C'_p)=F_p.
 \end{aligned}
 \end{equation}
-Stage~1 opens the original reference pages and uses their BaseIDs to derive the resolved dependency set $\widehat D(T)=D(T)$. Stage~2 applies the same acceptance rule to the remaining dependencies. Letting $\mathsf{RecAccept}$ denote recovery acceptance, $\mathbf r_T$ and $\widehat{\mathbf r}_T$ the canonical and recovered record tuples for $T$, and $\operatorname{Decode}_T$ the deterministic decoder, Proposition~\ref{prop:representation} yields
+Stage~1 thus resolves $\widehat D(T)=D(T)$ from genuine references, and Stage~2 opens the remaining genuine dependencies. Letting $\mathsf{RecAccept}$ denote recovery acceptance, Proposition~\ref{prop:representation} gives
 \begin{equation}
-\begin{aligned}
-\mathsf{Good}\land\mathsf{RecAccept}&\ \Longrightarrow\ \widehat{\mathbf r}_T=\mathbf r_T,\\
-\widehat{\mathbf r}_T&=\operatorname{Decode}_T\bigl((F_p)_{p\in D(T)}\bigr).
-\end{aligned}
+\mathsf{Good}\land\mathsf{RecAccept}\ \Longrightarrow\
+\widehat{\mathbf r}_T=\operatorname{Decode}_T\bigl((F_p)_{p\in D(T)}\bigr)=\mathbf r_T.
 \end{equation}
-Thus $\mathsf{WrongRec}\subseteq\mathsf{BadSig}\cup\mathsf{BadDig}$. The signature reduction outputs the first newly accepted message and its signature. The hash reduction outputs the first pair of different accepted strings with the same committed digest. The union bound yields Eq.~\eqref{eq:record-auth}. With multiple owners, the bound applies across the relevant signing keys.
+Hence $\mathsf{WrongRec}\subseteq\mathsf{BadSig}\cup\mathsf{BadDig}$. Outputting the first forged signature ($\mathcal B_{\rm sig}$) or colliding pair ($\mathcal B_{\rm dig}$) and applying the union bound yields Eq.~\eqref{eq:record-auth}.
 \end{claimproof}
 
-\emph{Content confidentiality under the public view.} The adversary supplies canonical inputs $X_0,X_1$ with $\mathsf{Leak}(X_0)=\mathsf{Leak}(X_1)$. For fixed public construction choices, the leakage includes page counts and lengths, associated data, public layout, dictionary cardinalities, and visible protection layouts. The challenger seals one input at random, publishes the public storage state, and answers adaptive public audit queries. The distinguishing advantage is the absolute difference between the probabilities of outputting $1$ in the two branches. If a deployment exposes page-access traces during authorized recovery (determined by private BaseIDs), those traces belong in its leakage definition.
+For confidentiality, the adversary chooses canonical inputs $X_0,X_1$ with $\mathsf{Leak}(X_0)=\mathsf{Leak}(X_1)$ (matching page counts/lengths, associated data, public layout, dictionary cardinalities, and protection layouts; plus BaseID access traces if exposed during retrieval) and makes adaptive public audit queries.
 
-\begin{proposition}{Content confidentiality under equal leakage}\label{prop:confidentiality}
-If the derived batch keys are indistinguishable from independent random keys and AEAD provides nonce-respecting multi-message confidentiality, then for every probabilistic polynomial-time public observer $\mathcal E$,
+\begin{theorem}{Content confidentiality under equal leakage}\label{prop:confidentiality}
+If batch-key derivation is pseudorandom (advantage $\varepsilon_{\rm KDF}$ across $B$ batches) and AEAD is nonce-respecting multi-message confidential (advantage $\varepsilon_{{\rm AEAD},b}$ in batch $b$), then for every PPT public observer $\mathcal E$,
 \begin{equation}
 \operatorname{Adv}^{\rm priv}_{\rm ARC}(\mathcal E)
 \leq 2\varepsilon_{\rm KDF}+\sum_{b=1}^{B}\varepsilon_{{\rm AEAD},b}.
 \end{equation}
-Here $\varepsilon_{\rm KDF}$ bounds the advantage of replacing all $B$ batch keys in one input branch, and $\varepsilon_{{\rm AEAD},b}$ bounds the multi-message distinguishing advantage for batch $b$.
-\end{proposition}
+\end{theorem}
 \begin{claimproof}
-Let $\mathsf{Real}(X)$ use derived keys and $\mathsf{Rand}(X)$ use independent random keys. The hybrids are
+Let $\mathsf{Real}(X)$ use derived keys and $\mathsf{Rand}(X)$ use independent random keys. Consider the hybrid sequence
 \begin{equation}
 \begin{aligned}
 \mathsf{Real}(X_0)
@@ -407,65 +422,56 @@ Let $\mathsf{Real}(X)$ use derived keys and $\mathsf{Rand}(X)$ use independent r
 \xrightarrow{\rm KDF}\mathsf{Real}(X_1).
 \end{aligned}
 \end{equation}
-Each batch substitution uses equal-length plaintext pairs and the same associated data. Local page indices give distinct nonces under each batch key. Given the challenge ciphertexts and public layout, the simulator uses independently generated signing and audit keys to compute digests, tags, and signatures, and computes parity shards from the ciphertexts. The public layout and request policy determine the selected audit pages, so the simulator can compute the corresponding sector sums and aggregate tags for adaptive requests. Summing the adjacent distinguishing advantages gives the bound.
+\emph{Simulation.} Each batch substitution swaps equal-length plaintext slices under identical associated data and distinct page-index nonces. Given challenge ciphertexts and the public layout, the simulator generates independent signing and audit keys to compute digests, tags, signatures, parity shards, and adaptive aggregate audit responses (since $U(T)$ depends only on public layout and policy). Summing adjacent hybrid gaps yields the bound.
 \end{claimproof}
 
 \subsection{Public Aggregate Audit Soundness}\label{sec:audit-scope}
-The verifier derives $U$ from the authenticated layout and retains a challenge context binding the expected snapshot, audit parameters, targets, selected pages, policy, session, and fresh nonce. The coefficients $\nu_p$ are derived from that context. The verifier checks the format, dimension, scalar ranges, curve points, and subgroup membership before pairing verification. The aggregate tag may encode the identity and remains subject to the pairing equation.
-
-\emph{Correctness.} Let $(\sigma^\star,\boldsymbol\mu^\star)$ denote the honest response. Substituting Eqs.~\eqref{eq:tag} and~\eqref{eq:aggregate} gives
+\emph{Correctness.} For honest response $(\sigma^\star,\boldsymbol\mu^\star)$ over closure $U$, Eqs.~\eqref{eq:tag} and~\eqref{eq:aggregate} give
 \begin{equation}\label{eq:honest}
 \begin{aligned}
-\sigma^\star
-&=\sum_{p\in U}\nu_p\tau_p\\
-&=x\left(\sum_{p\in U}\nu_pH(W_p)+\sum_{j=1}^{s}\mu_j^\star u_j\right),\\
+\sigma^\star&=\sum_{p\in U}\nu_p\tau_p
+=x\left(\sum_{p\in U}\nu_pH(W_p)+\sum_{j=1}^{s}\mu_j^\star u_j\right),\\
 \mu_j^\star&=\sum_{p\in U}\nu_p m_{p,j}.
 \end{aligned}
 \end{equation}
-Bilinearity and $Y=xg_2$ give Eq.~\eqref{eq:pairing}. Each 31-byte sector represents an integer below $2^{248}<q$. Together with the valid length in the signed descriptor, a page's sector vector uniquely determines its ciphertext bytes.
+Bilinearity with $Y=xg_2$ satisfies Eq.~\eqref{eq:pairing}; since each 31-byte sector is $<2^{248}<q$, $(m_{p,1},\dots,m_{p,s})$ and $\ell(p)$ uniquely determine $C_p$.
 
-\emph{Security experiment.} The owner honestly seals a batch and publishes its ciphertexts, tags, manifest, and public parameters. Let $\mathsf{Verify}\in\{0,1\}$ denote the verifier's acceptance output for a challenged response. The adversary may interact in multiple adaptive audits and wins if any challenged response satisfies
+\emph{Soundness.} In the single-batch audit experiment, the adversary holds all public state, interacts in adaptive audits, and triggers
 \begin{equation}\label{eq:bad-audit}
-\mathsf{BadAudit}
-=\{\mathsf{Verify}=1\land\boldsymbol\mu\ne\boldsymbol\mu^\star\}.
+\mathsf{BadAudit}=\{\mathsf{Verify}=1\land\boldsymbol\mu\ne\boldsymbol\mu^\star\}.
 \end{equation}
 
-\begin{proposition}{Selected-set response authenticity}\label{prop:audit}
-Let $e:\mathbb G_1\times\mathbb G_2\to\mathbb G_T$ be a prime-order Type-3 pairing with generators $g_1\in\mathbb G_1$ and $g_2\in\mathbb G_2$, $x$ a uniformly random nonzero scalar, and $P$ a uniformly random nonidentity element of $\mathbb G_1$. Assume computing $xP$ from $(g_1,g_2,P,X_1=xg_1,X_2=xg_2)$ is hard. Model the basis derivation and descriptor hash as domain-separated random oracles. If the verifier uses the expected signed snapshot, the basis-derivation inputs are distinct, and descriptor-hash inputs uniquely bind committed pages, then $\Pr[\mathsf{BadAudit}]$ is negligible in the single-batch experiment.
-\end{proposition}
+\begin{theorem}{Selected-set response authenticity}\label{prop:audit}
+Let $e:\mathbb G_1\times\mathbb G_2\to\mathbb G_T$ be a prime-order Type-3 pairing with generators $g_1\in\mathbb G_1,g_2\in\mathbb G_2$, $x\xleftarrow{\$}\mathbb F_q^*$, and $P\xleftarrow{\$}\mathbb G_1\setminus\{0\}$. Under the computational co-Diffie--Hellman (\textup{co-CDH}) assumption (computing $xP$ from $(g_1,g_2,P,X_1=xg_1,X_2=xg_2)$ is hard) in the random-oracle model for basis derivation and descriptor hashing, $\Pr[\mathsf{BadAudit}]$ is negligible under authentic pinned metadata.
+\end{theorem}
 \begin{claimproof}
-The reduction sets $Y=X_2$, samples independent $a_j,b_j,r_p\in\mathbb F_q$, and defines
+\emph{Setup \& Programming.} Given $(g_1,g_2,P,X_1,X_2)$, the reduction sets $Y=X_2$, samples independent $a_j,b_j,r_p\in\mathbb F_q$ (resampling if $u_j=0$), and programs
 \begin{equation}
 \begin{aligned}
-u_j &= a_jP+b_jg_1,\\
-H(W_p)&=r_pg_1-\sum_{j=1}^{s}m_{p,j}u_j,\\
-\tau_p&=r_pX_1.
+u_j &= a_jP+b_jg_1,\qquad \tau_p=r_pX_1,\\
+H(W_p)&=r_pg_1-\sum_{j=1}^{s}m_{p,j}u_j.
 \end{aligned}
 \end{equation}
-If $u_j$ is the identity, it resamples $(a_j,b_j)$. Uniform $b_j$ makes the resulting $u_j$ uniform over nonidentity group elements and leaves $a_j$ uniform given $u_j$. Conditional on the bases and page contents, independent $r_p$ make the distinct $H(W_p)$ independent and uniform. The reduction programs these queries before publishing the batch and answers other queries according to the random-oracle rules. The resulting tags satisfy Eq.~\eqref{eq:tag}, giving the real tag and response distribution.
+Uniform $b_j$ and $r_p$ render $u_j$ and $H(W_p)$ uniform and leave $a_j$ hidden and independent given $u_j$; all tags satisfy Eq.~\eqref{eq:tag}.
 
 \begin{figure*}[t]\centering
 \includegraphics[width=0.90\textwidth]{figures/c1_arc_audit.pdf}
 \caption{Full-dataset sealed cloud storage and construction time of ARC-Audit (CCG, Alg.~\ref{alg:grouping}) vs.\ baselines (Block-CZ-256, EntroGD~\cite{Zhao2026EntroGD}, GreedyGD~\cite{Hurst2024GreedyGD}, and RAW) across seven daily batches under shared BST (Alg.~\ref{alg:seal}) sealing (RQ1). Broken horizontal axes preserve linear readability across deduplicated schemes and RAW.}
 \label{fig:key-c1}\end{figure*}
 
-For the first accepted incorrect response, let $\Delta_j=\mu_j-\mu_j^\star$. Dividing its pairing equation by the honest equation yields
+\emph{Extraction \& Advantage.} For the first accepted forgery with $\Delta_j=\mu_j-\mu_j^\star$ ($\boldsymbol\Delta\neq\mathbf 0$), dividing the forged and honest pairing equations gives
 \begin{equation}
-e(\sigma-\sigma^\star,g_2)
-=e\left(\sum_j\Delta_j u_j,X_2\right).
+e(\sigma-\sigma^\star,g_2)=e\left(\sum_{j=1}^{s}\Delta_j u_j,\,X_2\right).
 \end{equation}
-By nondegeneracy, $Q\mapsto e(Q,g_2)$ is injective on $\mathbb G_1$. Therefore
+By nondegeneracy of $e(\cdot,g_2)$,
 \begin{equation}
-\begin{aligned}
-\sigma-\sigma^\star&=x\sum_j\Delta_j u_j=\gamma\,xP+\eta X_1,\\
-\gamma&=\sum_j\Delta_j a_j,\qquad \eta=\sum_j\Delta_j b_j.
-\end{aligned}
+\sigma-\sigma^\star=x\sum_{j=1}^{s}\Delta_j u_j=\gamma\,xP+\eta X_1,
 \end{equation}
-The view depends on the basis samples through public $u_j$, so the hidden $a_j$ remain independently uniform given the view. Since $\boldsymbol\Delta\ne\mathbf 0$, $\Pr[\gamma=0]=1/q$. For $\gamma\ne0$, the reduction outputs
+where $\gamma=\sum_j\Delta_j a_j$ and $\eta=\sum_j\Delta_j b_j$. Since $a_j$ is independently uniform given the view and $\boldsymbol\Delta\neq\mathbf 0$, $\Pr[\gamma=0]=1/q$. When $\gamma\neq 0$, the reduction extracts
 \begin{equation}
-xP=\gamma^{-1}(\sigma-\sigma^\star-\eta X_1).
+xP=\gamma^{-1}(\sigma-\sigma^\star-\eta X_1),
 \end{equation}
-If the adversary wins with probability $\varepsilon$ under genuine fixed metadata, the reduction solves the assumed hard problem with probability at least $(1-1/q)\varepsilon$. For the full protocol, add the probability of a metadata-binding failure. Independent batch audit keys permit a union bound over the involved batch responses.
+solving \textup{co-CDH} with probability $\ge(1-1/q)\varepsilon$. Adding metadata-binding failure and applying a union bound over independent batch keys extends the bound to multi-batch audits.
 \end{claimproof}
 
 \section{Experimental Evaluation}\label{sec:eval}
