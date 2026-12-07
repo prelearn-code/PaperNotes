@@ -89,7 +89,7 @@ TREAT~\cite{Taurone2024TREAT} & Static batch RLNC & $\times$ & Fixed batch & $\c
 RepEC+~\cite{Zuo2022RepECPlus} & Overlap-aware rep./RS & $\times$ & Owner dir. & $\checkmark$ (Rep.+RS) & Hash-pinned\\
 RampDedup~\cite{Li2024TNSE} & Ramp SS ($t{=}1,k{=}4,n{=}6$) & $\times$ & Per-page shares & $\checkmark$ (4-of-6) & Share digests\\
 BA-FGDIA~\cite{Liu2025FineGrained} & Block-level (MLE) & $\checkmark$ (BLS+re-sig) & Matrix $\tilde M$+BF & $\times$ (no native EC) & $\checkmark$ (pairing)\\
-MixAudit~\cite{Pan2026} & Block-level (MLE) & $\checkmark$ (HVT+eMHT) & eMHT+sector keys & $\times$ (no native EC) & $\checkmark$ (pairing)\\
+MixAudit~\cite{Pan2026} & Block-level (MLE) & $\checkmark$ (tags+eMHT) & eMHT+sector keys & $\times$ (no native EC) & $\checkmark$ (pairing)\\
 CRMRDA~\cite{Li2026MultiReplica} & $\times$ (3-replica) & $\checkmark$ (RSA) & Per-replica blocks & $\checkmark$ (3-replica) & $\checkmark$ (RSA+sig)\\
 \textbf{ARC-Audit (This paper)} & \textbf{CCG} & \textbf{$\checkmark$ (Public closure)} & \textbf{$\checkmark$ (Manifest+exact)} & \textbf{$\checkmark$ (RS+exact)} & \textbf{$\checkmark$ (AEAD+BLS+RS)}\\\bottomrule
 \end{tabular}
@@ -147,7 +147,7 @@ The public view exposes record counts, page lengths, associated data, group and 
 \end{equation}
 so decoding $\widehat r_i$ against canonical record $r_i$ succeeds if and only if $\mathsf{Rec}_i(\mathcal A)=1$. The retriever checks input authenticity and complete decoding, returning all requested records or $\bot$.
 
-\emph{Budgeted protection.} Because multiple records share dictionary pages, ARC-Audit allocates ciphertext redundancy within a per-batch fraction $\beta$ of stored ciphertext bytes (Section~\ref{sec:protection}) to maximize record survival under erasures.
+\emph{Budgeted protection.} Because multiple records share dictionary pages, ARC-Audit allocates ciphertext redundancy within a per-batch fraction $\beta$ of stored ciphertext bytes (Section~\ref{sec:protection}) to maximize record survival under erasures. Table~\ref{tab:notation} summarizes the notation used throughout this paper.
 
 \begin{table}[tb]\centering\small
 \caption{NOTATION FOR ARC-AUDIT}\label{tab:notation}
