@@ -212,7 +212,7 @@ Over the nonconstant fields $\mathcal F_{\rm nc}(\Sigma)$, \textsf{CCG} (Algorit
 \subsection{Page Sealing and Authenticated Layout}\label{sec:seal}
 To decouple dependency geometry from private values, the public layout $\mathcal L$ records stream offsets, widths, modes, base-bit positions, dictionary cardinalities, and record counts for Eq.~\eqref{eq:phi}, whereas the private header, constants, and encoded streams remain inside the encrypted slices of $F$.
 
-For each batch, \textsf{BST} (Algorithm~\ref{alg:seal}) derives a batch key via HKDF-SHA256~\cite{RFC5869} and seals each plaintext slice $F_p$ (of at most $P_0=4{,}068$ B) under AES-256-GCM~\cite{RFC5116}:
+For each batch, \textsf{BST} (Algorithm~\ref{alg:seal}) derives a batch key via HKDF-SHA256~\cite{Krawczyk2010HKDF} and seals each plaintext slice $F_p$ (of at most $P_0=4{,}068$ B) under AES-256-GCM~\cite{McGrew2004GCM}:
 \begin{equation}\label{eq:cipher}
 C_p=N_p\,\|\,\mathsf{Enc}_{k_b}(N_p,F_p,A_p),
 \end{equation}
@@ -257,7 +257,7 @@ B_N=\sum_{i\in T}\sum_{p\in K(i)}\ell(p).
 \end{equation}
 
 \emph{Fresh public aggregate audit.}
-\textsf{PACA} (Algorithm~\ref{alg:audit}; ARC-Public in Section~\ref{sec:eval}) verifies a linear response over $U(T)$ under BLS12-381 ($e:\mathbb G_1\times\mathbb G_2\to\mathbb G_T$, order $q$). Each page $C_p$ is virtually zero-padded to $s=133$ little-endian 31-byte sectors ($m_{p,j}<2^{248}<q$), covering nonce, ciphertext, and AEAD tag while signed valid lengths control tail removal. Following Shacham--Waters~\cite{ShachamWaters2013} with domain-separated hash-to-curve bases $u_j$~\cite{RFC9380} (excluding identity bases) and descriptor hash $H(W_p)$ binding $d_p$ and fingerprint $\mathsf{fp}(\mathsf{pp})$, page tags satisfy
+\textsf{PACA} (Algorithm~\ref{alg:audit}; ARC-Public in Section~\ref{sec:eval}) verifies a linear response over $U(T)$ under BLS12-381 ($e:\mathbb G_1\times\mathbb G_2\to\mathbb G_T$, order $q$). Each page $C_p$ is virtually zero-padded to $s=133$ little-endian 31-byte sectors ($m_{p,j}<2^{248}<q$), covering nonce, ciphertext, and AEAD tag while signed valid lengths control tail removal. Following Shacham--Waters~\cite{ShachamWaters2013} with domain-separated hash-to-curve bases $u_j$~\cite{Wahby2019BLS12381} (excluding identity bases) and descriptor hash $H(W_p)$ binding $d_p$ and fingerprint $\mathsf{fp}(\mathsf{pp})$, page tags satisfy
 \begin{equation}\label{eq:tag}
 \tau_p=x\left(H(W_p)+\sum_{j=1}^{s}m_{p,j}u_j\right).
 \end{equation}
