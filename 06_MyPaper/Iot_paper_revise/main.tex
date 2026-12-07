@@ -1,6 +1,6 @@
 \RequirePackage[OT1]{fontenc}
 \documentclass[10pt,journal]{IEEEtran}
-\usepackage{graphicx,amsmath,amssymb,booktabs,array,url}
+\usepackage{graphicx,amsmath,amssymb,booktabs,array,url,pifont}
 \usepackage[nocompress]{cite}
 \interdisplaylinepenalty=2500
 \setcounter{dbltopnumber}{1}
@@ -58,7 +58,7 @@ When dictionary references are encrypted, public verifiers and authorized retrie
 
 Prior work addresses each part of this pipeline in isolation: compression methods refine the underlying representation~\cite{Hurst2024GreedyGD}, public storage proofs authenticate responses over challenged objects~\cite{ShachamWaters2013}, selective access systems optimize query retrieval~\cite{Taurone2024TREAT}, and shared-storage protection mitigates the loss of common chunks~\cite{Bhagwat2006Reliability}. However, because these efforts fail to unify dependency selection under encrypted references, existing auditing and recovery designs either forgo shared deduplication, rely on external owner directories, or decouple integrity verification from exact record recovery. Bridging this gap requires determining which ciphertext pages suffice to decode a requested record under each role's available information and binding those pages to a single authenticated snapshot.
 
-To overcome these limitations, this paper proposes ARC-Audit, a framework that introduces an \emph{authenticated recovery closure} (ARC) to unify dual-role dependency planning over a single signed layout. The data owner encodes fields via cost-confirmed grouping (CCG) and seals ciphertext pages via batch sealing and tagging (BST), enabling a keyless public verifier to audit full group closures via PACA while an authorized retriever resolves exact dependencies and repairs erasures via AER under budgeted Reed--Solomon (RS) coding. The main contributions of this paper are summarized as follows:
+To overcome these limitations, this paper proposes ARC-Audit, a framework that introduces an \emph{authenticated recovery closure} (ARC) to unify dual-role dependency planning over a single signed layout. The data owner encodes fields via cost-confirmed grouping (CCG) and seals ciphertext pages via batch sealing and tagging (BST), enabling a keyless public verifier to audit full group closures via public aggregate closure auditing (PACA) while an authorized retriever resolves exact dependencies and repairs erasures via authenticated exact recovery (AER) under budgeted Reed--Solomon (RS) coding. The main contributions of this paper are summarized as follows:
 \begin{itemize}
 \item \emph{Unified dual-role architecture and addressable shared representation.} This paper designs an integrated archive architecture combining a cost-confirmed grouped GD encoder (CCG, Alg.~\ref{alg:grouping}) and batch sealing and tagging (BST, Alg.~\ref{alg:seal}) over a single signed public layout. By separating structural bit-span geometry from encrypted decoding values, the layout enables a keyless verifier to form a sufficient recovery closure while allowing an authorized retriever to resolve exact dependencies without external directories.
 \item \emph{Dependency-aware public aggregate auditing and budgeted exact recovery.} Through PACA (Alg.~\ref{alg:audit}), ARC-Audit couples closure planning with a BLS12-381 linear homomorphic authenticator, merging overlapping pages across targets into a single fresh aggregate proof without first-stage reference transfer. Through AER (Alg.~\ref{alg:recovery}), ARC-Audit pairs a budgeted ciphertext RS layer with two-stage exact dependency recovery, enforcing uniform integrity checks on directly fetched and repaired pages.
@@ -108,7 +108,7 @@ Two client roles interact with the CSP: the \emph{public verifier} authenticates
 
 \begin{figure*}[t]\centering
 \includegraphics[width=\textwidth]{figures/architecture.pdf}
-\caption{ARC-Audit architecture and trust boundary: outsourcing/pins via CCG and BST (\textcircled{1}--\textcircled{2}), keyless PACA audit over $U(T)$ (\textcircled{3}--\textcircled{4}), and two-stage AER recovery over $D(T)$ (\textcircled{5}--\textcircled{8}) with optional RS$(10,8)$ repair (\textcircled{9}--\textcircled{\scriptsize 10}).}
+\caption{ARC-Audit architecture and trust boundary: outsourcing/pins via CCG and BST (\ding{172}--\ding{173}), keyless PACA audit over $U(T)$ (\ding{174}--\ding{175}), and two-stage AER recovery over $D(T)$ (\ding{176}--\ding{179}) with optional RS$(10,8)$ repair (\ding{180}--\ding{181}).}
 \label{fig:architecture}\end{figure*}
 
 \subsection{Records and Page Dependencies}
@@ -229,8 +229,8 @@ where $B_{\rm cipher}$ includes AEAD framing, $B_{\rm tags}=48N$, and $B_{\rm ma
 \al & $x\xleftarrow{\$}\mathbb F_q^*$;\ $Y\gets xg_2$;\ $\{u_j\gets H_{\mathbb G_1}(\mathsf{pp},j)\}_{j=1}^{s}$;\ $(sk_{\rm sig},pk_{\rm sig})\gets\operatorname{Sig.KeyGen}()$.\\
 \al & $N\gets\lceil |F|/P_0\rceil$;\ $\mathsf{pp}\gets(Y,\{u_j\}_{j=1}^{s})$.\\
 \al & \textbf{for} $p=0,\dots,N-1$ \textbf{do}\\
-\al & \hspace*{1em}$F_p\gets F[pP_0:\min((p+1)P_0,|F|)]$;\ $N_p\gets\operatorname{Enc}_{96}(p)$.\\
-\al & \hspace*{1em}$A_p\gets(\mathrm{ver},\mathrm{dom},b,p,\mathrm{codec},|F_p|)$;\ $C_p\gets N_p\|\mathsf{Enc}_{k_b}(N_p,F_p,A_p)$.\\
+\al & \hspace*{1em}$F_p\gets F[pP_0:\min((p+1)P_0,|F|)]$;\ $N_p\gets\operatorname{Encode}_{96}(p)$.\\
+\al & \hspace*{1em}$A_p\gets(\mathrm{proto},\mathrm{dom},b,p,\mathrm{codec},|F_p|)$;\ $C_p\gets N_p\|\mathsf{Enc}_{k_b}(N_p,F_p,A_p)$.\\
 \al & \hspace*{1em}$d_p\gets(A_p,|C_p|,H_{\rm dig}(C_p))$;\ $(m_{p,1},\dots,m_{p,s})\gets\operatorname{Split}_{31}(\operatorname{Pad}_{31s}(C_p))$.\\
 \al & \hspace*{1em}$\tau_p\gets x\bigl(H(W_p)+\sum_{j=1}^{s}m_{p,j}u_j\bigr)\in\mathbb G_1$.\\
 \al & $B_\tau\gets\tau_0\|\cdots\|\tau_{N-1}$;\ $M\gets(b,\mathcal L,\{d_p\}_{p=0}^{N-1},\mathsf{pp},H_{\rm dig}(B_\tau))$.\\
@@ -320,7 +320,7 @@ A systematic RS$(10,8)$ sidecar over $\mathbb F_{256}$ groups eight ciphertext p
 \al & \hspace*{1em}$J\gets\{q\in S(p):H_{\rm dig}(C'_q)=h_q\}\cup S_{\rm zero}(p)$;\ \textbf{if} $|J|<8$ \textbf{then return} $\bot$.\\
 \al & \hspace*{1em}$\forall t\in[0,4096): d_t\gets G_J^{-1}c_{J,t}$ over $\mathbb F_{256}$;\ $C'_p\gets\operatorname{Trunc}_{\ell(p)}(d^{(p)})$.\\
 \al & \textbf{if} $|C'_p|\neq\ell(p) \lor H_{\rm dig}(C'_p)\neq d_p.\mathrm{dig}$ \textbf{then return} $\bot$.\\
-\al & Parse $C'_p=N'_p\|\widetilde C_p$;\ \textbf{if} $N'_p\neq\operatorname{Enc}_{96}(p)$ \textbf{then return} $\bot$.\\
+\al & Parse $C'_p=N'_p\|\widetilde C_p$;\ \textbf{if} $N'_p\neq\operatorname{Encode}_{96}(p)$ \textbf{then return} $\bot$.\\
 \al & \textbf{return} $\mathsf{Dec}_{k_b}(N'_p,\widetilde C_p,A_p)$.\hfill\textit{// $\bot$ on AEAD tag failure}\\\bottomrule
 \end{tabular}\end{algorithm}
 
@@ -481,7 +481,7 @@ The evaluation uses the \texttt{train1} (216,001 records, 3 daily batches) and \
 \label{fig:key-c2}\end{figure*}
 
 \emph{Baselines and metrics.}
-For RQ1, \textsf{CCG} (Algorithm~\ref{alg:grouping}, sealed with \textsf{BST}; $\min(50{,}000,n)$ merge-ranking sample, $\rho{=}1$) is compared against Block-CZ-256 (256-record blocks, Zstd level 3), RAW, and two published GD encoders, GreedyGD~\cite{Hurst2024GreedyGD} and EntroGD~\cite{Zhao2026EntroGD}, across all seven daily batches. Under identical sealing, cloud storage (ciphertext, tags, manifest), owner private state, and end-to-end build time are reported as medians over two builds per batch (70 daily builds across the five methods).
+For RQ1, \textsf{CCG} (Algorithm~\ref{alg:grouping}, sealed with \textsf{BST}; $\min(50{,}000,n)$ merge-ranking sample, $\rho{=}1$) is compared against Block-CZ-256 (256-record blocks, Zstd level 3~\cite{RFC8878}), RAW, and two published GD encoders, GreedyGD~\cite{Hurst2024GreedyGD} and EntroGD~\cite{Zhao2026EntroGD}, across all seven daily batches. Under identical sealing, cloud storage (ciphertext, tags, manifest), owner private state, and end-to-end build time are reported as medians over two builds per batch (70 daily builds across the five methods).
 
 For RQ2, three matched cohorts per target count $r\in\{1,16,256\}$ are evaluated across ARC-Audit's keyless \texttt{ARC-Public} (\textsf{PACA}, Algorithm~\ref{alg:audit}), authorized \texttt{Owner-MinRef} (which decrypts references first), and \texttt{Public-Download} interfaces, alongside component-level static adapters of FiDD~\cite{Huang2026FiDD} (Type-III pairing), MPA~\cite{Xu2026MPA} (single-copy KZG+Merkle), SearchAudit~\cite{Miao2025} (keyword-batched pairings), and an exact-set reference (\texttt{ARC-Indexed}) executed on dedicated physical cores under the same \texttt{py-ecc} BLS12-381 backend. Because these external schemes cannot derive keyless closures, they use an owner-provisioned exact dependency directory accounted for separately. Across both segments, the internal interfaces account for 54 requests, and the external comparison adds 72 requests and 28 setups.
 
