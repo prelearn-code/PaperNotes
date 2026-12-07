@@ -23,7 +23,7 @@
 \newenvironment{algorithm}[1][t]{\@float{algorithm}[#1]%
   \long\def\@makecaption##1##2{%
     \par\hrule height .8pt\kern2pt
-    {\normalfont\small\noindent\textbf{##1:} ##2\par}%
+    {\normalfont\normalsize\noindent\textbf{##1:} ##2\par}%
     \kern2pt\hrule height .5pt\kern2pt}%
 }{\end@float}
 \makeatother
@@ -41,7 +41,7 @@
 \newenvironment{claimproof}{\par\noindent\emph{Proof. }\ignorespaces
 }{\hfill\textit{Q.E.D.}\par\smallskip}
 \newcounter{algline}
-\newcommand{\al}{\stepcounter{algline}{\scriptsize\thealgline:}}
+\newcommand{\al}{\stepcounter{algline}\thealgline:}
 \newcommand{\tabnote}[1]{\par\smallskip\parbox{\linewidth}{\footnotesize #1}}
 \title{ARC-Audit: Dependency-Aware Auditing and\\Record Recovery via Authenticated Recovery\\Closures for Industrial IoT Data}
 \author{Anonymous Author(s)}
@@ -183,9 +183,9 @@ $\operatorname{Config}(X,G)$ stably sorts the bits of $G$ by increasing empirica
 \emph{Sample-ranked, full-data-confirmed grouping.}
 Over the nonconstant fields $\mathcal F_{\rm nc}(\Sigma)$, \textsf{CCG} (Algorithm~\ref{alg:grouping}) ranks candidate merges ($G_a\mathbin{\|}G_b$, ordered concatenation) on a fixed sample $I$ (via sample cost $C_m$) to avoid full-data scans of low-yield pairs yet confirms every accepted merge against exact full-input serialized gain ($\Delta_{\mathrm{full}}>0$) and headerless payload gain ($\Delta_P>0$). Versioned pair tracking ($J$) and bounded priority deferrals ($d_{\max}=8$) prevent stalling under refreshed gains. Because each accepted merge strictly reduces both $C$ and $C_{\mathrm{pay}}$ and decreases $|\mathcal G|$ by one, \textsf{CCG} terminates in at most $g_0-1$ merges from $g_0=|\mathcal F_{\rm nc}(\Sigma)|$ singletons; final cloud storage (Eq.~\eqref{eq:cloud-cost}) additionally accounts for AEAD framing, tags, and the manifest.
 
-\begin{algorithm}[t]\centering\footnotesize\setcounter{algline}{0}
+\begin{algorithm}[t]\centering\small\setcounter{algline}{0}
 \caption{Cost-Confirmed Grouping (\textsf{CCG}).}\label{alg:grouping}
-\renewcommand{\arraystretch}{1.08}
+\renewcommand{\arraystretch}{1.03}
 \begin{tabular}{@{}r@{\hspace{5pt}}>{\raggedright\arraybackslash\hangindent=1.1em\hangafter=1}p{.91\columnwidth}@{}}
 \multicolumn{2}{@{}p{\columnwidth}@{}}{\textbf{Require:} $X\in\mathcal R^n$, schema $\Sigma$, sample $I\subseteq[n]$, cap $\rho\in(0,1]$, $d_{\max}$.}\\
 \multicolumn{2}{@{}p{\columnwidth}@{}}{\textbf{Ensure:} Logical container $F$, public layout $\mathcal L$.}\\\midrule
@@ -226,9 +226,9 @@ B_{\rm cloud}=B_{\rm cipher}+B_{\rm tags}+B_{\rm manifest},
 \end{equation}
 where $B_{\rm cipher}$ includes AEAD framing, $B_{\rm tags}=48N$, and $B_{\rm manifest}$ includes public parameters. Owner-side private state and deployed sidecar bytes are accounted for separately.
 
-\begin{algorithm}[t]\centering\footnotesize\setcounter{algline}{0}
+\begin{algorithm}[t]\centering\small\setcounter{algline}{0}
 \caption{Batch Sealing and Tagging (\textsf{BST}).}\label{alg:seal}
-\renewcommand{\arraystretch}{1.08}
+\renewcommand{\arraystretch}{1.03}
 \begin{tabular}{@{}r@{\hspace{5pt}}>{\raggedright\arraybackslash\hangindent=1.1em\hangafter=1}p{.91\columnwidth}@{}}
 \multicolumn{2}{@{}p{\columnwidth}@{}}{\textbf{Require:} Logical container $F$, layout $\mathcal L$, domain $\mathrm{dom}$, slice cap $P_0{=}4{,}068$.}\\
 \multicolumn{2}{@{}p{\columnwidth}@{}}{\textbf{Ensure:} $\{C_p\}_{p=0}^{N-1}$, $\{\tau_p\}_{p=0}^{N-1}$, $(M,\sigma_M)$, client pin $\mathsf{pin}_b$.}\\\midrule
@@ -273,9 +273,9 @@ and the verifier validates framing, subgroup membership, and scalar ranges befor
 e(\sigma,g_2)=e\left(\sum_{p\in U}\nu_pH(W_p)+\sum_j\mu_ju_j,Y\right).
 \end{equation}
 
-\begin{algorithm}[t]\centering\footnotesize\setcounter{algline}{0}
+\begin{algorithm}[t]\centering\small\setcounter{algline}{0}
 \caption{Public Aggregate Closure Audit (\textsf{PACA}).}\label{alg:audit}
-\renewcommand{\arraystretch}{1.08}
+\renewcommand{\arraystretch}{1.03}
 \begin{tabular}{@{}r@{\hspace{5pt}}>{\raggedright\arraybackslash\hangindent=1.1em\hangafter=1}p{.91\columnwidth}@{}}
 \multicolumn{2}{@{}p{\columnwidth}@{}}{\textbf{Require:} Targets $T$, manifests $\{(M_b,\sigma_{M_b})\}$, pins $\{\mathsf{pin}_b=(pk_{{\rm sig},b},h_{M,b})\}$.}\\
 \multicolumn{2}{@{}p{\columnwidth}@{}}{\textbf{Ensure:} \texttt{ACCEPT} or \texttt{REJECT}.}\\\midrule
@@ -306,9 +306,9 @@ Each serialized aggregate proof occupies $4+2+48+133\cdot32=4{,}310$ B per batch
 \emph{Budgeted RS$(10,8)$ ciphertext protection.}
 A systematic RS$(10,8)$ sidecar over $\mathbb F_{256}$ groups eight ciphertext pages per stripe and stores two 4,096-byte parity shards (leaving original ciphertexts intact, virtually zero-padding short pages to 4,096 B, and declaring virtual zero slots for partial stripes). Parity covers complete ciphertexts including nonces and AEAD tags, and a signed sidecar binds the parent snapshot, stripe membership, and parity digests.
 
-\begin{algorithm}[t]\centering\footnotesize\setcounter{algline}{0}
+\begin{algorithm}[t]\centering\small\setcounter{algline}{0}
 \caption{Authenticated Exact Recovery (\textsf{AER}).}\label{alg:recovery}
-\renewcommand{\arraystretch}{1.08}
+\renewcommand{\arraystretch}{1.03}
 \begin{tabular}{@{}r@{\hspace{5pt}}>{\raggedright\arraybackslash\hangindent=1.1em\hangafter=1}p{.91\columnwidth}@{}}
 \multicolumn{2}{@{}p{\columnwidth}@{}}{\textbf{Require:} $T$, key $k_b$, $(M,\sigma_M,\mathsf{pin}_b)$, optional sidecar $(M_R,\sigma_R,\mathsf{pin}_R)$.}\\
 \multicolumn{2}{@{}p{\columnwidth}@{}}{\textbf{Ensure:} Decoded records $\{\widehat r_i\}_{i\in T}$ or $\bot$.}\\\midrule
