@@ -387,7 +387,7 @@ A systematic RS$(10,8)$ sidecar over $\mathbb F_{256}$ (generator $G\in\mathbb F
 \EndIf
 \State \Return $\{\operatorname{Decode}_i(\mathcal C)\}_{i\in T}$
 \Statex \vspace{-2pt}\hrulefill
-\Function{VerifiedOpen}{$p$} \Comment{Direct fetch or RS$(10,8)$ repair}
+\Function{VerifiedOpen}{$p$}
   \State Fetch $C'_p$
   \If{$C'_p=\bot \lor H_{\mathrm{dig}}(C'_p)\neq d_p.\mathrm{dig}$}
     \If{$M_R=\bot \lor p\notin\mathcal P_{\mathrm{prot}}$}
@@ -407,7 +407,7 @@ A systematic RS$(10,8)$ sidecar over $\mathbb F_{256}$ (generator $G\in\mathbb F
   \If{$N'_p\neq\operatorname{Encode}_{96}(p)$}
     \State \Return $\bot$
   \EndIf
-  \State \Return $\mathsf{Dec}_{k_b}(N'_p,\widetilde C_p,A_p)$ \Comment{$\bot$ on AEAD tag failure}
+  \State \Return $\mathsf{Dec}_{k_b}(N'_p,\widetilde C_p,A_p)$
 \EndFunction
 \end{algorithmic}
 \end{algorithm}
