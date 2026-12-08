@@ -478,7 +478,7 @@ xP=\gamma^{-1}(\sigma-\sigma^\star-\eta X_1).
 本文按第~\ref{sec:design}~节四项算法与实验的对应关系展开评估：\textsf{CCG}+\textsf{BST} 共享编码与封装（RQ1）、\textsf{PACA} 无密钥公开聚合审计（RQ2）、含 \textsf{VerifiedOpen} 的 \textsf{AER} 预算约束精确恢复（RQ3），以及串联 \textsf{CCG}+\textsf{BST}、\textsf{PACA} 与 \textsf{AER} 的六阶段端到端全生命周期验证（RQ4）。
 
 \subsection{实验设置}
-\emph{数据集与原型实现。}本文在 HAI 21.03 工业控制数据集~\cite{Shin2021HAI}~的 \texttt{train1}（216,001 条记录，3 个日批次）与 \texttt{train2}（226,801 条记录，4 个日批次）上评估 ARC-Audit，每条记录含 84 个精确十进制规范化列（时间戳、79 个过程字段与 4 个攻击指示字段），各日批次独立封装；下文成对数值均按 \texttt{train1}/\texttt{train2} 顺序给出。原型基于 Python 3.10（NumPy、\texttt{cryptography}、\texttt{py-ecc}）实现 AES-256-GCM、Ed25519、BLS12-381 整页认证器与密文 RS$(10,8)$，并辅以原生 Rust \texttt{blst}（v0.3.17）BLS12-381 微基准测试。所报请求耗时覆盖已初始化上下文中的在线依赖规划与协议执行，不含输入准备与独立规范化一致性核验。
+\emph{数据集与原型实现。}本文在 HAI 21.03 工业控制数据集~\cite{Shin2021HAI}~的 \texttt{train1}（216,001 条记录，3 个日批次）与 \texttt{train2}（226,801 条记录，4 个日批次）上评估 ARC-Audit，每条记录含 84 个精确十进制规范化列（时间戳、79 个过程字段与 4 个攻击指示字段），各日批次独立封装；下文成对数值均按 \texttt{train1}/\texttt{train2} 顺序给出。全部实验均在运行于 Intel Core i5-14600KF 处理器（14 核 20 线程，基础主频 3.50 GHz）与 32 GB 物理内存宿主机上的 Ubuntu 22.04.5 LTS（Linux 6.6.87，WSL2 分配 15 GiB 内存）环境中完成，计时测试绑定至独立物理核（共享宿主机内存与磁盘）。原型基于 Python 3.10.12（NumPy 2.2.6、\texttt{cryptography} 50.0.1、\texttt{py-ecc} 8.0.0）实现 AES-256-GCM、Ed25519、BLS12-381 整页认证器与密文 RS$(10,8)$，并辅以原生 Rust \texttt{blst}（v0.3.17）BLS12-381 微基准测试。所报请求耗时覆盖已初始化上下文中的在线依赖规划与协议执行，不含输入准备与独立规范化一致性核验。
 
 \emph{对照基线与指标。}RQ1 在全部七个自然日批次（另附 21,600 行的 6 小时全窗核验）上对比 \textsf{CCG}（算法~\ref{alg:grouping}，配合 \textsf{BST} 封装；抽样排序 $\min(50{,}000,n)$ 行，$\rho{=}1$）与按字段独立 GD（Per-field-GD）、Block-CZ-256（256 行分块，Zstd-3）、RAW 及已发表的 GreedyGD~\cite{Hurst2024GreedyGD} 与 EntroGD~\cite{Zhao2026EntroGD}，在统一封装下报告每批两次构建中位数的安全云端存储（密文、标签与清单）、所有者私有状态及端到端构建时间。六种方法共完成 84 次日批次构建，另做 16 次窗口构建。
 
