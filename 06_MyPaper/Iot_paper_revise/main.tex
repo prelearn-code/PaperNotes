@@ -63,15 +63,6 @@ Prior work addresses each part of this pipeline in isolation: compression method
 To overcome these limitations, this paper proposes ARC-Audit, which introduces an \emph{authenticated recovery closure} (ARC) to unify dual-role dependency planning over a single signed layout. The data owner encodes fields via cost-confirmed grouping (\textsf{CCG}) and seals ciphertext pages via batch sealing and tagging (\textsf{BST}), enabling a keyless public verifier to audit full group closures via public aggregate closure auditing (\textsf{PACA}) while an authorized retriever resolves exact dependencies and repairs erasures via authenticated exact recovery (\textsf{AER}) under budgeted Reed--Solomon (RS) coding. The main contributions of this paper are summarized as follows:
 \begin{itemize}
 \item \emph{Unified dual-role architecture and addressable shared representation.} This paper designs an integrated archive architecture combining a cost-confirmed grouped GD encoder (\textsf{CCG}, Alg.~\ref{alg:grouping}) and batch sealing and tagging (\textsf{BST}, Alg.~\ref{alg:seal}) over a single signed public layout. By separating structural bit-span geometry from encrypted decoding values, the layout enables a keyless verifier to form a sufficient recovery closure while allowing an authorized retriever to resolve exact dependencies without external directories.
-\item \emph{Dependency-aware public aggregate auditing and budgeted exact recovery.} Through \textsf{PACA} (Alg.~\ref{alg:audit}), ARC-Audit couples closure planning with a BLS12-381 linear homomorphic authenticator, merging overlapping pages across targets into a single fresh aggregate proof without first-stage reference transfer. Through \textsf{AER} (Alg.~\ref{alg:recovery}), ARC-Audit pairs a budgeted ciphertext RS layer with two-stage exact dependency recovery, enforcing uniform integrity checks on directly fetched and repaired pages.
-\item \emph{Formal security analysis and empirical validation.} Formal proofs establish decoding correctness, closure coverage, equal-leakage confidentiality, and audit-response and record authenticity. Evaluated on the HAI 21.03 dataset (seven daily batches) against eleven published schemes, ARC-Audit reduces sealed cloud storage by 13.9\%--53.2\%, lowers 256-target audit traffic by 39$\times$--69$\times$ without external directories, improves 5\%-erasure recovery over conservative retrieval and TREAT/RepEC+, and completes all six lifecycle stages using 17.5$\times$--19.8$\times$ less total storage than CRMRDA.
-\end{itemize}
-\section{Related Work}
-\subsection{Shared Compression and Selective Access}
-Shared compression partitions record content between local encodings and shared dictionaries. GD reconstructs data chunks from shared bases and per-record deviations~\cite{Talasila2019}. Building on this model, GreedyGD selects base bits to support both compression and direct analytics~\cite{Hurst2024GreedyGD}, while EntroGD integrates analytical summaries with entropy-guided compression~\cite{Zhao2026EntroGD}. Whereas these schemes focus on storage reduction and in-place analytics, ARC-Audit bridges shared representations and cryptographic verification through authenticated record spans and dictionary geometry, enabling ciphertext page selection without decrypting references.
-
-Confidentiality and selective access impose additional constraints on shared representations. Encrypted deduplication builds on block-level message-locked encryption (MLE)~\cite{Chen2015BLMLE}, extending to fog-assisted IoT report deduplication~\cite{Jiang2022FVCDedup}, fuzzy MLE with ownership proofs~\cite{Jiang2023FuzzyDedup}, outsourced IIoT storage management~\cite{Gao2024}, and similarity-aware defenses against online brute-force attacks~\cite{Ha2026SimilarityDefense}. Closer to ARC-Audit's access model, TREAT combines GD, coding, rearrangement, and selective fetching for distributed IoT queries~\cite{Taurone2024TREAT}. Its GD representation addresses dictionary rows via identifiers (BaseIDs) and fetches the dictionary upfront for predicate filtering. In contrast, ARC-Audit operates over a single signed public layout across two distinct roles: a keyless public verifier covers all potential decoding dependencies while references remain encrypted, whereas an authorized retriever authenticates and decrypts references before verifying the resulting ciphertext dependencies.
-
 \begin{table*}[t]\centering\scriptsize
 \caption{QUALITATIVE COMPARISON OF RELATED DEDUPLICATION, AUDITING, AND RECOVERY SCHEMES}\label{tab:lit-compare}
 \setlength{\tabcolsep}{2.8pt}
@@ -90,28 +81,38 @@ MixAudit~\cite{Pan2026} & Block-level (MLE) & $\checkmark$ (tags+eMHT) & eMHT+se
 CRMRDA~\cite{Li2026MultiReplica} & $\times$ (3-replica) & $\checkmark$ (RSA) & Per-replica blocks & $\checkmark$ (3-replica) & $\checkmark$ (RSA+sig)\\
 \textbf{ARC-Audit (This paper)} & \textbf{CCG} & \textbf{$\checkmark$ (Public closure)} & \textbf{$\checkmark$ (Manifest+exact)} & \textbf{$\checkmark$ (RS+exact)} & \textbf{$\checkmark$ (AEAD+BLS+RS)}\\\bottomrule
 \end{tabular}
-\tabnote{Section~\ref{sec:eval} evaluates the core storage, auditing, and recovery mechanisms of each scheme under a unified batch model. RLNC: random linear network coding; AEAD: authenticated encryption with associated data. Refs.~\cite{Miao2025,Pan2026,Li2024TNSE} are denoted SearchAudit, MixAudit, and RampDedup.}
+\tabnote{Section~\ref{sec:eval} evaluates the core storage, auditing, and recovery mechanisms of each scheme under a unified batch model. RLNC: random linear network coding; AEAD: authenticated encryption with associated data; BF: Bloom filter. Refs.~\cite{Miao2025,Pan2026,Li2024TNSE} are denoted SearchAudit, MixAudit, and RampDedup.}
 \end{table*}
+
+\item \emph{Dependency-aware public aggregate auditing and budgeted exact recovery.} Through \textsf{PACA} (Alg.~\ref{alg:audit}), ARC-Audit couples closure planning with a BLS12-381 linear homomorphic authenticator, merging overlapping pages across targets into a single fresh aggregate proof without first-stage reference transfer. Through \textsf{AER} (Alg.~\ref{alg:recovery}), ARC-Audit pairs a budgeted ciphertext RS layer with two-stage exact dependency recovery, enforcing uniform integrity checks on directly fetched and repaired pages.
+\item \emph{Formal security analysis and empirical validation.} Formal proofs establish decoding correctness, closure coverage, equal-leakage confidentiality, and audit-response and record authenticity. Evaluated on the HAI 21.03 dataset (seven daily batches) against eleven published schemes, ARC-Audit reduces sealed cloud storage by 13.9\%--53.2\%, lowers 256-target audit traffic by 39$\times$--69$\times$ without external directories, improves 5\%-erasure recovery over conservative retrieval and TREAT/RepEC+, and completes all six lifecycle stages using 17.5$\times$--19.8$\times$ less total storage than CRMRDA.
+\end{itemize}
+\section{Related Work}
+\subsection{Shared Compression and Selective Access}
+Shared compression partitions record content between local encodings and shared dictionaries. GD reconstructs data chunks from shared bases and per-record deviations~\cite{Talasila2019}. Building on this model, GreedyGD selects base bits to support both compression and direct analytics~\cite{Hurst2024GreedyGD}, while EntroGD integrates analytical summaries with entropy-guided compression~\cite{Zhao2026EntroGD}. Whereas these schemes focus on storage reduction and in-place analytics, ARC-Audit bridges shared representations and cryptographic verification through authenticated record spans and dictionary geometry, enabling ciphertext page selection without decrypting references.
+
+Confidentiality and selective access impose additional constraints on shared representations. Encrypted deduplication builds on block-level message-locked encryption (MLE)~\cite{Chen2015BLMLE}, extending to fog-assisted IoT report deduplication~\cite{Jiang2022FVCDedup}, fuzzy MLE with ownership proofs~\cite{Jiang2023FuzzyDedup}, outsourced IIoT storage management~\cite{Gao2024}, and similarity-aware defenses against online brute-force attacks~\cite{Ha2026SimilarityDefense}. Closer to ARC-Audit's access model, TREAT combines GD, coding, rearrangement, and selective fetching for distributed IoT queries~\cite{Taurone2024TREAT}. Its GD representation addresses dictionary rows via identifiers (BaseIDs) and fetches the dictionary upfront for predicate filtering. In contrast, ARC-Audit operates over a single signed public layout across two distinct roles: a keyless public verifier covers all potential decoding dependencies while references remain encrypted, whereas an authorized retriever authenticates and decrypts references before verifying the resulting ciphertext dependencies.
 
 \subsection{Public Auditing and Retrievability}
 Public storage verification establishes integrity guarantees over challenged objects. Provable data possession (PDP) verifies outsourced storage~\cite{Ateniese2007PDP}, and proofs of retrievability (PoR) link challenge responses to data recovery via extraction~\cite{Juels2007POR,ShachamWaters2013}. Subsequent work pairs integrity checking with distributed redundancy in HAIL~\cite{Bowers2009HAIL} and supports updates via authenticated dictionaries in dynamic PDP~\cite{Erway2009DPDP}. Recent auditing schemes further reduce authenticator overhead through compressed multi-cloud self-auditing~\cite{Yang2025CompressedPDP}, load-balanced metadata outsourcing for mobile clients (MIDAS)~\cite{Tang2026MIDAS}, collusion-resistant multi-replica metadata optimization (CRMRDA)~\cite{Li2026MultiReplica}, and trusted execution environment (TEE)-assisted anonymous edge auditing (ATRIA)~\cite{Zhang2026TEEAudit}. Rather than challenging arbitrary blocks or entire files, ARC-Audit derives the challenged page set directly from a record's decoding dependencies.
 
 Shared-data auditing also lowers authentication redundancy and supports selective verification. Earlier works pair auditing with deduplication via proofs of storage~\cite{Zheng2012POSD}, shared authenticators~\cite{Tian2022SharedAudit}, off-chain deduplication~\cite{Zhang2023BlockchainAudit}, and compact key/authenticator structures~\cite{Miao2024SharedAudit}. Privacy-preserving and access-controlled variants protect file ownership during encrypted deduplication and auditing~\cite{Song2023EncryptedAudit} or safeguard file-tag and audit-proof privacy alongside identity-based broadcast encryption~\cite{Zhang2025PrivacyAudit}. Fine-grained and adaptive deduplication further connects auditing to retrieval: BA-FGDIA~\cite{Liu2025FineGrained} deduplicates ciphertexts and authentication tags within and across users via a reconstruction matrix and Bloom filter; FiDD~\cite{Huang2026FiDD} pairs fine-grained deduplication with dynamic public auditing; and Peng et al.~\cite{Peng2027DynamicDedup} support dynamic deduplication strategy transitions during auditing. Meanwhile, unified verifiable search and auditing~\cite{Song2025OneProof}, searchable auditing with arbitration (SearchAudit)~\cite{Miao2025}, dynamic mixed auditing (MixAudit)~\cite{Pan2026}, dynamic fleet data-sharing auditing~\cite{Feng2026FleetAudit}, and updatable multi-copy authentication (MPA)~\cite{Xu2026MPA} address selective verification in other shared settings. However, these designs still rely on external owner directories, inverted indices, or per-replica metadata rather than unifying keyless auditing with encrypted-reference decoding.
 
+\begin{figure*}[t]\centering
+\includegraphics[width=0.96\textwidth]{figures/architecture.pdf}
+\caption{ARC-Audit architecture and trust boundary: outsourcing/pins via \textsf{CCG} and \textsf{BST} (\ding{172}--\ding{173}), keyless \textsf{PACA} audit over $U(T)$ (\ding{174}--\ding{175}), and two-stage \textsf{AER} recovery over $D(T)$ (\ding{176}--\ding{179}) with optional RS$(10,8)$ repair (\ding{180}--\ding{181}).}
+\label{fig:architecture}\end{figure*}
+
 Adapting authenticated data structures~\cite{Goodrich2003ADS} to shared-compressed records, ARC-Audit eliminates external directories: the public verifier validates the signed layout to form a closure, whereas the authorized retriever authenticates and decrypts references before resolving dictionary rows via BaseIDs.
 
 \subsection{Reliability of Shared Storage}
 Protecting shared storage requires accounting for the records that depend on each object because losing a common chunk impairs multiple logical records. Prior studies establish this dependency effect through loss-impact-based replication~\cite{Bhagwat2006Reliability} and reliability analysis of deduplicated, erasure-coded storage~\cite{Li2010Reliability}. System designs address this effect through distinct redundancy mechanisms: CDStore combines convergent dispersal with two-stage deduplication across multiple clouds~\cite{Li2015CDStore}; RampDedup~\cite{Li2024TNSE} pairs non-systematic Cauchy ramp secret sharing with deduplication for decentralized cloud storage; Per-File Parity integrates pre-deduplication parity with intra- and inter-file recovery~\cite{Wu2019PFP}; and RepEC+ coordinates replication, erasure coding, selection, and cooperative restore~\cite{Zuo2022RepECPlus}. Unlike these schemes---which omit keyless auditing or require higher redundancy and external directories---ARC-Audit applies budgeted RS coding~\cite{ReedSolomon1960} over ciphertext pages and pairs it with two-stage exact recovery under the same signed layout as public auditing. Table~\ref{tab:lit-compare} summarizes the capabilities of ARC-Audit and the eleven external schemes evaluated in Section~\ref{sec:eval}.
+
 \section{System Model and Problem Formulation}\label{sec:model}
 \subsection{System Roles and Trusted State}
 Fig.~\ref{fig:architecture} illustrates the four system roles over an immutable batch snapshot and target set $T$. The \emph{data owner} encodes and encrypts each batch, generates public audit tags, signs a canonical manifest, and retains the batch-scoped base catalog and private encoding state. The \emph{cloud service provider} (CSP) stores ciphertext pages, tags, public parameters, the signed layout, and any deployed protection sidecar, answering audit challenges and object fetches.
 
-Two client roles interact with the CSP: the \emph{public verifier} authenticates the layout and parameters to issue keyless audits, whereas the \emph{authorized retriever} also holds the batch decryption key to recover canonical records. Both clients pin the owner's verification key and expected manifest digest. The signed manifest binds the batch identifier, layout, page descriptors (identities, valid lengths, and SHA-256 digests), protocol version, and audit parameters. Clients retain the manifest, whose size scales with the page count. Encryption, manifest signing, and audit tagging use independent secrets, and cross-batch requests execute per batch under each batch's pins and cryptographic context.
-
-\begin{figure*}[t]\centering
-\includegraphics[width=\textwidth]{figures/architecture.pdf}
-\caption{ARC-Audit architecture and trust boundary: outsourcing/pins via \textsf{CCG} and \textsf{BST} (\ding{172}--\ding{173}), keyless \textsf{PACA} audit over $U(T)$ (\ding{174}--\ding{175}), and two-stage \textsf{AER} recovery over $D(T)$ (\ding{176}--\ding{179}) with optional RS$(10,8)$ repair (\ding{180}--\ding{181}).}
-\label{fig:architecture}\end{figure*}
+Two client roles interact with the CSP: the \emph{public verifier} authenticates the layout and parameters to issue keyless audits, whereas the \emph{authorized retriever} also holds the batch decryption key to recover canonical records. Both clients pin the owner's verification key and expected manifest digest (64 B/batch for the verifier; 96 B/batch for the retriever including $k_b$). The signed manifest binds the batch identifier, layout, page descriptors (identities, valid lengths, and SHA-256 digests), protocol version, and audit parameters. Unlike an external exact dependency directory that scales with records and per-record dependencies ($O(n\cdot|\mathcal D|)$, 1,035.6 MiB on HAI), the signed manifest scales only with ciphertext page count ($O(N)$, 3.3 MiB across seven batches) and carries only public span geometry. Encryption, manifest signing, and audit tagging use independent secrets; ARC-Audit targets immutable per-batch archives, with cross-batch requests executing per batch under each batch's pins and cryptographic context.
 
 \subsection{Records and Page Dependencies}
 Each canonical record contains scaled process values, an index, a timestamp, and schema-declared labels. For batch $b$, the logical container $F$ is partitioned into plaintext slices $F_p$ of at most $P_0$ bytes, each sealed into a ciphertext \emph{page} $C_p$ with identity $(b,p)\in\mathcal P$. For $w>0$, the authenticated public layout $\mathcal L$ maps any logical bit interval $[a,a+w)$ to its intersecting pages:
@@ -131,7 +132,7 @@ Under a fixed representation and deterministic decoder, record $i$'s exact depen
 \subsection{Threat Model and Public View}
 The data owner and clients follow the protocol with authentic pins and keys. The untrusted CSP may observe public state and requests, omit objects, corrupt ciphertexts, substitute metadata or tags, or replay stale snapshots and responses. The pinned manifest digest fixes the snapshot, a fresh challenge binds each audit response, and manifest integrity relies on signature unforgeability and hash collision resistance.
 
-The public view exposes record counts, page lengths, associated data, group and bit geometry, dictionary cardinalities, visible protection layouts, and public audit targets and page sets, whereas constants, timestamps, labels, references, bases, and deviations remain encrypted. When page-access traces are observable during authorized recovery, they are included in the leakage profile because fetched dictionary pages depend on private references. Section~\ref{sec:security} formalizes equal-leakage confidentiality under standard key-derivation and AEAD assumptions.
+The public view exposes record counts, page lengths, associated data, group and bit geometry, dictionary cardinalities, visible protection layouts, and public audit targets and page sets, whereas constants, timestamps, labels, references, bases, and deviations remain encrypted. When page-access traces are observable during authorized recovery, they are included in the leakage profile because fetched dictionary pages depend on private references. In IIoT telemetry, shifts in dictionary cardinality across batches or repeated BaseID-driven page fetches can reveal coarse operational-state frequency changes without exposing decrypted sensor values; hiding access patterns requires orthogonal oblivious retrieval. Section~\ref{sec:security} formalizes equal-leakage confidentiality under standard key-derivation and AEAD assumptions.
 
 \subsection{Audit, Recovery, and Protection Goals}
 \emph{Public audit.} For a target set $T$, the verifier authenticates the manifest, challenges $U(T)$, and accepts only if the aggregate response for every involved batch verifies under the fresh challenge context.
@@ -146,19 +147,23 @@ so decoding $\widehat r_i$ against canonical record $r_i$ succeeds if and only i
 
 \emph{Budgeted protection.} Because multiple records share dictionary pages, ARC-Audit allocates ciphertext redundancy within a per-batch fraction $\beta$ of stored ciphertext bytes (Section~\ref{sec:protection}) to maximize record survival under erasures. Table~\ref{tab:notation} summarizes the notation used throughout this paper.
 
-\begin{table}[tb]\centering\small
+\begin{table}[tb]\centering\footnotesize
 \caption{NOTATION FOR ARC-AUDIT}\label{tab:notation}
-\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{.70\columnwidth}@{}}\toprule
+\setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{0.94}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{.67\columnwidth}@{}}\toprule
 Symbol & Meaning\\\midrule
 $b$, $\mathcal B_T$, $b_T$ & Batch identity; target batch set and count $|\mathcal B_T|$\\
 $F,F_p,C_p$ & Logical container, plaintext slice, ciphertext page\\
+$P_0,s,q$ & Slice cap (4,068 B), sectors (133), group order\\
 $k_b,N_p,A_p$ & Batch encryption key, nonce, associated data\\
 $\mathcal L,\Phi_{\mathcal L}$ & Authenticated public layout and bit-span map\\
-$\ell(p),\tau_p$ & Valid ciphertext length and public audit tag\\
+$M,M_R,\mathsf{sig}_M,\mathsf{sig}_R$ & Batch/sidecar manifests and Ed25519 signatures\\
+$\ell(p),\tau_p,H_{\mathrm{dig}}$ & Valid length, BLS tag, SHA-256 commitment hash\\
 $\mathcal D(i),K(i)$ & Exact dependencies and public sufficient closure\\
 $D(T),U(T)$ & Exact dependency union and audit closure union\\
-$\pi=(\sigma,\boldsymbol\mu,\mathsf{ctx}')$ & Aggregate audit response\\
-$\beta,B_{\mathrm{side}}$ & Protection budget fraction and charged sidecar bytes\\\bottomrule
+$\pi=(\sigma,\boldsymbol\mu,\mathsf{ctx}')$ & Aggregate audit response (BLS tag $\sigma$, scalars $\boldsymbol\mu$)\\
+$\rho,\alpha,\beta,B_{\mathrm{side},b}$ & Dep.\ cap, erasure rate, budget fraction, sidecar bytes\\
+$S(p),S_{\mathrm{zero}}(p)$ & RS$(10,8)$ stripe slots and virtual zero slots of $p$\\\bottomrule
 \end{tabular}\end{table}
 
 \section{ARC-Audit Design}\label{sec:design}
@@ -172,7 +177,7 @@ C(G)={}&C_{\mathrm{hdr}}(G,k)+\lceil M_gk/8\rceil+\lceil nb_g/8\rceil\\
  &+\lceil n(L_g-k)/8\rceil,
 \end{split}
 \end{equation}
-where $C_{\mathrm{hdr}}(G,k)=11+2|G|+2k$ bytes encodes the mode, field IDs, and base-bit positions, and a RAW fallback costs $C_{\mathrm{hdr}}(G,0)+\lceil nL_g/8\rceil$. The container cost is $C_0+\sum_G C(G)$, where $C_0$ covers fixed schema, constants, time/label streams, and the global header.
+where $C_{\mathrm{hdr}}(G,k)=11+2|G|+2k$ bytes encodes the mode, field IDs, and base-bit positions, headerless payload cost is $C_{\mathrm{pay}}(G)=C(G)-C_{\mathrm{hdr}}(G,k)$, and a RAW fallback costs $C_{\mathrm{hdr}}(G,0)+\lceil nL_g/8\rceil$. The container cost is $C_0+\sum_G C(G)$, where $C_0$ covers fixed schema, constants, time/label streams, and the global header.
 
 \emph{Within-group configuration.}
 $\operatorname{Config}(X,G)$ stably sorts the bits of $G$ by increasing empirical binary entropy (preserving field-concatenation order on ties) and scans prefixes $k=0,\ldots,L_g$ until $M_g=n$. A prefix is feasible under dependency cap $\rho\in(0,1]$ if $R_{\mathrm{dep}}=\max_v n_v/n\leq\rho$, where $n_v$ counts records sharing base $v$. The configurator chooses the lowest-cost feasible prefix (breaking ties by smaller $k$, or minimizing $R_{\mathrm{dep}}$ if none is feasible) and falls back to RAW whenever RAW cost is no larger.
@@ -198,7 +203,7 @@ Over the nonconstant fields $\mathcal F_{\mathrm{nc}}(\Sigma)$, \textsf{CCG} (Al
 \EndFor
 \While{$Q\neq\varnothing$}
   \State Pop $e=(G_a,G_b,v_a,v_b)\gets\operatorname{PopMax}(Q)$
-  \If{$G_a,G_b\notin\mathcal G \lor v_a\neq\mathrm{ver}(G_a) \lor v_b\neq\mathrm{ver}(G_b) \lor e\in J$}
+  \If{$G_a\notin\mathcal G \lor G_b\notin\mathcal G \lor v_a\neq\mathrm{ver}(G_a) \lor v_b\neq\mathrm{ver}(G_b) \lor e\in J$}
     \State \Continue
   \EndIf
   \State Compute $\widehat c\gets\operatorname{Config}(X_I,G_a\mathbin{\|}G_b;\rho)$
@@ -216,7 +221,7 @@ Over the nonconstant fields $\mathcal F_{\mathrm{nc}}(\Sigma)$, \textsf{CCG} (Al
     \State Update $\mathcal G\gets(\mathcal G\setminus\{G_a,G_b\})\cup\{G_c\}$ and $(c_{G_c},\widehat c_{G_c})\gets(c,\widehat c)$
     \State Set $\mathrm{ver}(G_c)\gets\max(v_a,v_b)+1$
     \ForEach{$G'\in\mathcal G\setminus\{G_c\}$ with sample gain $\widehat\Delta'>0$}
-      \State Push $((G_c,G',\mathrm{ver}(G_c),\mathrm{ver}(G')),\widehat\Delta')$ into $Q$
+      \State Push $((G_c,G',\mathrm{ver}(G_c),\mathrm{ver}(G')),\widehat\Delta')$ into $Q$ with $d_e\gets 0$
     \EndFor
   \Else
     \State Set $J\gets J\cup\{e\}$
@@ -233,7 +238,7 @@ For each batch, \textsf{BST} (Algorithm~\ref{alg:seal}) derives a batch key via 
 \begin{equation}\label{eq:cipher}
 C_p=N_p\,\|\,\mathsf{Enc}_{k_b}(N_p,F_p,A_p),
 \end{equation}
-where the 12-byte page-index nonce $N_p$ and 16-byte tag yield $\ell(p)=|F_p|+28\leq4{,}096$ B (virtual zero padding adds no stored bytes), giving $N=\lceil B_F/P_0\rceil$ pages and $B_{\mathrm{cipher}}=B_F+28N$ bytes for $B_F=|F|>0$. Using $H_{\mathrm{dig}}=\mathsf{SHA256}$ and Ed25519 signatures, \textsf{BST} binds each descriptor $d_p$ into $\tau_p$ and commits to $\{d_p\}$, $\mathcal L$, $\mathsf{pp}$, and $H_{\mathrm{dig}}(B_\tau)$ in $M$, provisioning $\mathsf{pin}_b=(pk_{\mathrm{sig},b},H_{\mathrm{dig}}(M))$ to clients.
+where the 12-byte page-index nonce $N_p$ and 16-byte tag yield $\ell(p)=|F_p|+28\leq4{,}096$ B (virtual zero padding adds no stored bytes), giving $N=\lceil B_F/P_0\rceil$ pages and $B_{\mathrm{cipher}}=B_F+28N$ bytes for $B_F=|F|>0$. Using $H_{\mathrm{dig}}=\mathsf{SHA256}$ and Ed25519 signatures, \textsf{BST} binds each descriptor $d_p$ into $\tau_p$ and commits to $\{d_p\}$, $\mathcal L$, $\mathsf{pp}$, and $H_{\mathrm{dig}}(B_\tau)$ in $M$, provisioning $\mathsf{pin}_b=(pk_{\mathrm{sig},b},H_{\mathrm{dig}}(M))$ to clients while retaining private keys and the optional batch base catalog $\mathrm{state}_b$ locally.
 
 \emph{Storage accounting.}
 Without a protection sidecar, sealed cloud storage is
@@ -246,8 +251,8 @@ where $B_{\mathrm{cipher}}$ includes AEAD framing, $B_{\mathrm{tags}}=48N$, and 
 \caption{Batch Sealing and Tagging (\textsf{BST}).}\label{alg:seal}
 \footnotesize
 \begin{algorithmic}[1]
-\Require Logical container $F$, layout $\mathcal L$, domain $\mathrm{dom}$, slice cap $P_0{=}4{,}068$
-\Ensure Ciphertext pages $\{C_p\}_{p=0}^{N-1}$, tags $\{\tau_p\}_{p=0}^{N-1}$, $(M,\sigma_M)$, client pin $\mathsf{pin}_b$
+\Require Container $F$, layout $\mathcal L$, metadata $(\mathrm{proto},\mathrm{dom},\mathrm{codec})$, $P_0{=}4{,}068$
+\Ensure Pages $\{C_p\}_{p=0}^{N-1}$, tags $\{\tau_p\}_{p=0}^{N-1}$, $(M,\mathsf{sig}_M)$, and $\mathsf{pin}_b$
 \State Sample $b,k_m\xleftarrow{\$}\{0,1\}^{256}$ and $x\xleftarrow{\$}\mathbb F_q^*$
 \State Derive $k_b\gets\operatorname{HKDF\text{-}SHA256}(k_m,b,\texttt{ARC/ENC/v1})$
 \State Sample $\omega\xleftarrow{\$}\{0,1\}^{256}$; set $Y\gets xg_2$ and $\{u_j\gets H_{\mathbb G_1}(\omega,j)\}_{j=1}^{s}$
@@ -262,9 +267,9 @@ where $B_{\mathrm{cipher}}$ includes AEAD framing, $B_{\mathrm{tags}}=48N$, and 
   \State Compute $\tau_p\gets x\bigl(H(W_p)+\sum_{j=1}^{s}m_{p,j}u_j\bigr)\in\mathbb G_1$
 \EndFor
 \State Set $B_\tau\gets\tau_0\|\cdots\|\tau_{N-1}$ and $M\gets(b,\mathcal L,\{d_p\}_{p=0}^{N-1},\mathsf{pp},H_{\mathrm{dig}}(B_\tau))$
-\State Sign $\sigma_M\gets\operatorname{Sig.Sign}_{sk_{\mathrm{sig}}}(M)$ and set $\mathsf{pin}_b\gets(pk_{\mathrm{sig}},H_{\mathrm{dig}}(M))$
-\State Retain $(k_b,x,\mathrm{state}_b)$ locally
-\State \Return $(\{C_p\},\{\tau_p\},M,\sigma_M,\mathsf{pin}_b)$
+\State Sign $\mathsf{sig}_M\gets\operatorname{Sig.Sign}_{sk_{\mathrm{sig}}}(M)$ and set $\mathsf{pin}_b\gets(pk_{\mathrm{sig}},H_{\mathrm{dig}}(M))$
+\State Retain $(k_m,k_b,x,sk_{\mathrm{sig}},\mathrm{state}_b)$ locally
+\State \Return $(\{C_p\},\{\tau_p\},M,\mathsf{sig}_M,\mathsf{pin}_b)$
 \end{algorithmic}
 \end{algorithm}
 
@@ -286,7 +291,7 @@ B_N=\sum_{i\in T}\sum_{p\in K(i)}\ell(p).
 \begin{equation}\label{eq:tag}
 \tau_p=x\left(H(W_p)+\sum_{j=1}^{s}m_{p,j}u_j\right).
 \end{equation}
-In each challenged batch, the verifier expands nonzero weights $\nu_p\in\mathbb F_q^*$ from the challenge context via SHA-512, the CSP aggregates over $p\in U$ as
+In each challenged batch, after $\operatorname{Valid}(T_b,\mathsf{pp}_b)$ verifies target bounds and public-parameter subgroup/fingerprint validity, both parties expand nonzero weights $\nu_p\in\mathbb F_q^*$ from the challenge context $\mathsf{ctx}_b$ (binding policy and session ID $\mathrm{sid}$) via SHA-512; the CSP aggregates over $p\in U$ as
 \begin{equation}\label{eq:aggregate}
 \sigma=\sum_{p\in U}\nu_p\tau_p,\qquad
 \mu_j=\sum_{p\in U}\nu_pm_{p,j}\pmod q,
@@ -300,7 +305,7 @@ e(\sigma,g_2)=e\left(\sum_{p\in U}\nu_pH(W_p)+\sum_j\mu_ju_j,Y\right).
 \caption{Public Aggregate Closure Audit (\textsf{PACA}).}\label{alg:audit}
 \footnotesize
 \begin{algorithmic}[1]
-\Require \raggedright Targets $T$, manifests $\{(M_b,\sigma_{M_b})\}$, pins $\{\mathsf{pin}_b=(pk_{\mathrm{sig},b},h_{M,b})\}$
+\Require \raggedright Targets $T$, manifests $\{(M_b,\mathsf{sig}_{M_b})\}$, pins $\{\mathsf{pin}_b=(pk_{\mathrm{sig},b},h_{M,b})\}$
 \Ensure \texttt{ACCEPT} or \texttt{REJECT}
 \If{$T=\varnothing$}
   \State \Return \texttt{REJECT}
@@ -308,7 +313,7 @@ e(\sigma,g_2)=e\left(\sum_{p\in U}\nu_pH(W_p)+\sum_j\mu_ju_j,Y\right).
 \State Partition $T=\bigsqcup_{b\in\mathcal B_T}T_b$
 \ForEach{$b\in\mathcal B_T$}
   \Statex \hspace*{\algorithmicindent}\textit{// Verifier: manifest authentication \& closure planning}
-  \If{\raggedright $H_{\mathrm{dig}}(M_b)\neq h_{M,b} \lor \operatorname{Sig.Verify}_{pk_{\mathrm{sig},b}}(M_b,\sigma_{M_b})=0 \lor \neg\operatorname{Valid}(T_b,\mathsf{pp}_b)$}
+  \If{\raggedright ${H_{\mathrm{dig}}(M_b)\neq h_{M,b}} \lor \neg\operatorname{Sig.Verify}_{pk_{\mathrm{sig},b}}(M_b,\mathsf{sig}_{M_b}) \lor \neg\operatorname{Valid}(T_b,\mathsf{pp}_b)$}
     \State \Return \texttt{REJECT}
   \EndIf
   \State Plan $U_b\gets\operatorname{SortUnique}\!\bigl(\bigcup_{i\in T_b}(S_b\cup L_b(i)\cup\bigcup_g(R_{b,g}(i)\cup V_{b,g}(i)\cup\mathcal P_{b,g}^{\mathrm{dict}}))\bigr)$
@@ -317,6 +322,7 @@ e(\sigma,g_2)=e\left(\sum_{p\in U}\nu_pH(W_p)+\sum_j\mu_ju_j,Y\right).
   \State Expand $\nu_p\gets\operatorname{Expand}_{\mathbb F_q^*}(\mathsf{ctx}_b,p)$ for each $p\in U_b$
   \State \Send $\mathsf{chal}_b=(b,T_b,U_b,\eta_b)$ to CSP
   \Statex \hspace*{\algorithmicindent}\textit{// CSP: aggregate proof generation}
+  \State Recompute $\mathsf{ctx}'_b$ and expand $\{\nu_p\}_{p\in U_b}$ from $\mathsf{chal}_b$
   \State Compute $\sigma_b\gets\sum_{p\in U_b}\nu_p\tau_p\in\mathbb G_1$
   \State Compute $\mu_{b,j}\gets\sum_{p\in U_b}\nu_pm_{p,j}\bmod q$ for $j\in[1,s]$
   \State \Send $\pi_b=(\sigma_b,\boldsymbol\mu_b,\mathsf{ctx}'_b)$ to Verifier
@@ -340,18 +346,18 @@ Each serialized aggregate proof consists of a 6-byte framing header, a 48-byte $
 \textsf{AER} (Algorithm~\ref{alg:recovery}; Exact in Section~\ref{sec:eval}) executes per batch by authenticating and decrypting structural and reference pages in Stage~1 to resolve exact dictionary dependencies $D(T)$, then fetching only uncached remaining pages in Stage~2 via $\operatorname{VerifiedOpen}(p)$ (caching verified pages in $\mathcal C$ for intra-request reuse). The Conservative baseline replaces $D_0(T)$ with $U(T)$ in Stage~1 under identical verification and decoding rules.
 
 \emph{Budgeted RS$(10,8)$ ciphertext protection.}
-A systematic RS$(10,8)$ sidecar over $\mathbb F_{256}$ groups eight ciphertext pages per stripe and stores two 4,096-byte parity shards (leaving original ciphertexts intact, virtually zero-padding short pages to 4,096 B, and declaring virtual zero slots for partial stripes). Parity covers complete ciphertexts including nonces and AEAD tags, and a signed sidecar binds the parent snapshot, stripe membership, and parity digests.
+A systematic RS$(10,8)$ sidecar over $\mathbb F_{256}$ (generator $G\in\mathbb F_{256}^{10\times 8}$) groups eight ciphertext pages per stripe into ten slots $S(p)$ and stores two 4,096-byte parity shards (leaving original ciphertexts intact, virtually zero-padding short pages to 4,096 B, and declaring virtual zero slots $S_{\mathrm{zero}}(p)$ for partial stripes). Parity covers complete ciphertexts including nonces and AEAD tags, and a signed sidecar $(M_R,\mathsf{sig}_R)$ binds the parent snapshot, stripe membership, and parity digests. For shorthand in Section~\ref{sec:security}, $\operatorname{Open}_{k_b,N_p,A_p}(C'_p)$ denotes the length, digest, nonce-equality, and AEAD decryption ($\mathsf{Dec}_{k_b}$) tail of $\operatorname{VerifiedOpen}(p)$.
 
 \begin{algorithm}[t]
 \caption{Authenticated Exact Recovery (\textsf{AER}).}\label{alg:recovery}
 \footnotesize
 \begin{algorithmic}[1]
-\Require $T$, key $k_b$, $(M,\sigma_M,\mathsf{pin}_b)$, optional sidecar $(M_R,\sigma_R,\mathsf{pin}_R)$
+\Require \raggedright $T$, $k_b$, $(M,\mathsf{sig}_M)$, $\mathsf{pin}_b=(pk_{\mathrm{sig}},h_M)$, optional $(M_R,\mathsf{sig}_R,\mathsf{pin}_R=(pk_R,h_R))$
 \Ensure Decoded records $\{\widehat r_i\}_{i\in T}$ or $\bot$
-\If{$T=\varnothing \lor H_{\mathrm{dig}}(M)\neq h_M \lor \operatorname{Sig.Verify}_{pk_{\mathrm{sig}}}(M,\sigma_M)=0$}
+\If{$T=\varnothing \lor H_{\mathrm{dig}}(M)\neq h_M \lor \neg\operatorname{Sig.Verify}_{pk_{\mathrm{sig}}}(M,\mathsf{sig}_M)$}
   \State \Return $\bot$
 \EndIf
-\If{$M_R\neq\bot \land (H_{\mathrm{dig}}(M_R)\neq h_R \lor \operatorname{Sig.Verify}_{pk_R}(M_R,\sigma_R)=0 \lor M_R.h_M\neq h_M)$}
+\If{$M_R\neq\bot \land ({H_{\mathrm{dig}}(M_R)\neq h_R} \lor \neg\operatorname{Sig.Verify}_{pk_R}(M_R,\mathsf{sig}_R) \lor {M_R.h_M\neq h_M})$}
   \State \Return $\bot$
 \EndIf
 \Statex \textit{// Stage 1: authenticate references and resolve $D(T)$}
@@ -387,7 +393,7 @@ A systematic RS$(10,8)$ sidecar over $\mathbb F_{256}$ groups eight ciphertext p
     \If{$M_R=\bot \lor p\notin\mathcal P_{\mathrm{prot}}$}
       \State \Return $\bot$
     \EndIf
-    \State Set $J\gets\{q\in S(p):H_{\mathrm{dig}}(C'_q)=h_q\}\cup S_{\mathrm{zero}}(p)$
+    \State Fetch $\{C'_q\}_{q\in S(p)\setminus S_{\mathrm{zero}}(p)}$; set $J\gets\{q\in S(p):H_{\mathrm{dig}}(C'_q)=h_q\}\cup S_{\mathrm{zero}}(p)$
     \If{$|J|<8$}
       \State \Return $\bot$
     \EndIf
@@ -502,7 +508,7 @@ Let $\mathsf{Real}(X)$ use derived keys and $\mathsf{Rand}(X)$ use independent r
 \xrightarrow{\mathrm{KDF}}\mathsf{Real}(X_1).
 \end{aligned}
 \end{equation}
-\emph{Simulation.} Each batch substitution swaps equal-length plaintext slices under identical associated data and distinct page-index nonces. Given challenge ciphertexts and the public layout, the simulator generates independent signing and audit keys to compute digests, tags, signatures, parity shards, and adaptive aggregate audit responses (since $U(T)$ depends only on public layout and policy). Summing adjacent hybrid gaps yields the bound.
+\emph{Simulation.} Each batch substitution swaps equal-length plaintext slices under identical associated data and distinct page-index nonces. Given challenge ciphertexts and the public layout, the simulator generates independent signing and audit keys to compute digests, tags, signatures, parity shards, and adaptive aggregate audit responses (since $U(T)$ depends only on public layout and policy). For observable retrieval queries, the simulator replays the equal-leakage page-index sequence $D(T)$ directly over the already-public challenge ciphertexts. Summing adjacent hybrid gaps yields the bound.
 \end{claimproof}
 
 \subsection{Public Aggregate Audit Soundness}\label{sec:audit-scope}
@@ -535,7 +541,7 @@ H(W_p)&=r_pg_1-\sum_{j=1}^{s}m_{p,j}u_j.
 Uniform $b_j$ and $r_p$ render $u_j$ and $H(W_p)$ uniform and leave $a_j$ hidden and independent given $u_j$; all tags satisfy Eq.~\eqref{eq:tag}.
 
 \begin{figure*}[t]\centering
-\includegraphics[width=0.90\textwidth]{figures/c1_arc_audit.pdf}
+\includegraphics[width=0.82\textwidth]{figures/c1_arc_audit.pdf}
 \caption{Full-dataset sealed cloud storage and construction time of ARC-Audit (\textsf{CCG}, Alg.~\ref{alg:grouping}) vs.\ Block-CZ-256, EntroGD~\cite{Zhao2026EntroGD}, GreedyGD~\cite{Hurst2024GreedyGD}, and RAW under shared \textsf{BST} sealing (RQ1). Broken axes separate deduplicated schemes from RAW.}
 \label{fig:key-c1}\end{figure*}
 
@@ -547,11 +553,11 @@ By nondegeneracy of $e(\cdot,g_2)$,
 \begin{equation}
 \sigma-\sigma^\star=x\sum_{j=1}^{s}\Delta_j u_j=\gamma\,xP+\eta X_1,
 \end{equation}
-where $\gamma=\sum_j\Delta_j a_j$ and $\eta=\sum_j\Delta_j b_j$. Since $a_j$ is independently uniform given the view and $\boldsymbol\Delta\neq\mathbf 0$, $\Pr[\gamma=0]=1/q$. When $\gamma\neq 0$, the reduction extracts
+where $\gamma=\sum_j\Delta_j a_j$ and $\eta=\sum_j\Delta_j b_j$. Since $a_j$ is independently uniform given the view (conditioned on $u_j\neq 0$) and $\boldsymbol\Delta\neq\mathbf 0$, $\Pr[\gamma=0]\leq 1/(q-1)$. When $\gamma\neq 0$, the reduction extracts
 \begin{equation}
 xP=\gamma^{-1}(\sigma-\sigma^\star-\eta X_1),
 \end{equation}
-solving \textup{co-CDH} with probability $\ge(1-1/q)\varepsilon$. Adding metadata-binding failure and applying a union bound over independent batch keys extends the bound to multi-batch audits.
+solving \textup{co-CDH} with probability $\ge(1-1/(q-1))\varepsilon$. Adding metadata-binding failure and applying a union bound over independent batch keys extends the bound to multi-batch audits. Moreover, because each fresh challenge expands unpredictable nonzero weights $\nu_p\in\mathbb F_q^*$ after the adversary commits to stored pages, any response computed from corrupted or missing sectors $m'_{p,j}\neq m_{p,j}$ satisfies $\sum_{p\in U}\nu_p(m'_{p,j}-m_{p,j})\equiv 0\pmod q$ with probability at most $1/(q-1)$; thus any single-byte modification or erasure within $U$ is rejected except with negligible probability.
 \end{claimproof}
 
 \section{Experimental Evaluation}\label{sec:eval}
@@ -559,22 +565,23 @@ This section evaluates ARC-Audit across four questions mapped to Section~\ref{se
 
 \subsection{Experimental Setup}
 \emph{Dataset and prototype.}
-The evaluation uses the \texttt{train1} (216,001 records, 3 daily batches) and \texttt{train2} (226,801 records, 4 daily batches) segments of the HAI 21.03 industrial control dataset~\cite{Shin2021HAI}, where each record has 84 decimal-canonicalized columns (1 timestamp, 79 process fields, and 4 attack indicators) and each daily batch is sealed independently. Paired results throughout this section follow \texttt{train1}/\texttt{train2} order. All experiments run on Ubuntu 22.04.5 LTS (WSL2, Linux 6.6) on an Intel Core i5-14600KF (14 cores, 20 threads) with 32~GB host RAM (16~GB allocated to WSL2). The Python 3.10 prototype (NumPy, \texttt{cryptography}, \texttt{py-ecc}) implements AES-256-GCM, Ed25519, full-page BLS12-381 authenticators, and ciphertext RS$(10,8)$, complemented by native Rust \texttt{blst} (v0.3.17) BLS12-381 microbenchmarks and a native RQ4 worker. Reported request timings cover online dependency planning and protocol execution over initialized contexts (for RQ4, target page sets are pre-selected before loop timing), excluding input preparation and independent canonical-equality verification.
-
-\begin{figure*}[t]\centering
-\includegraphics[width=0.86\textwidth]{figures/c2_arc_audit.pdf}
-\caption{Internal audit traffic and local processing time with reused contexts (RQ2). Traffic sums declarations, challenges, stage-1 material, and responses; ARC-Public executes \textsf{PACA} (Alg.~\ref{alg:audit}).}
-\label{fig:key-c2}\end{figure*}
+The evaluation uses the \texttt{train1} (216,001 records, 3 daily batches) and \texttt{train2} (226,801 records, 4 daily batches) segments of the HAI 21.03 industrial control dataset~\cite{Shin2021HAI}, where each record has 84 decimal-canonicalized columns (1 timestamp, 79 process fields, and 4 attack indicators) and each daily batch is sealed independently. Paired results throughout this section follow \texttt{train1}/\texttt{train2} order. All experiments run on Ubuntu 22.04.5 LTS (WSL2, Linux 6.6) on an Intel Core i5-14600KF (14 cores, 20 threads) with 32~GB host RAM (16~GB allocated to WSL2). The Python 3.10 prototype (NumPy, \texttt{cryptography}, \texttt{py-ecc}) implements AES-256-GCM, Ed25519, full-page BLS12-381 authenticators, and ciphertext RS$(10,8)$, complemented by native Rust \texttt{blst} (v0.3.17) BLS12-381 microbenchmarks and a native RQ4 worker. Reported request timings cover online dependency planning and protocol execution over initialized contexts (for RQ4, target page sets are pre-selected before loop timing), excluding input preparation and independent canonical-equality verification. The prototype, native \texttt{blst} worker, and baseline adapters will be released upon publication.
 
 \emph{Baselines and metrics.}
 For RQ1, \textsf{CCG} (Algorithm~\ref{alg:grouping}, sealed with \textsf{BST}; $\min(50{,}000,n)$ merge-ranking sample, $\rho{=}1$) is compared against Block-CZ-256 (256-record blocks, Zstd level 3~\cite{RFC8878}), RAW, and two published GD encoders, GreedyGD~\cite{Hurst2024GreedyGD} and EntroGD~\cite{Zhao2026EntroGD}, across all seven daily batches. Under identical sealing, cloud storage (ciphertext, tags, manifest), owner private state, and end-to-end build time are reported as medians over two builds per batch (70 daily builds across the five methods).
 
-For RQ2, three matched cohorts per target count $r\in\{1,16,256\}$ are evaluated across ARC-Audit's keyless ARC-Public (\textsf{PACA}, Algorithm~\ref{alg:audit}), authorized Owner-MinRef (which decrypts references first), and Public-Download interfaces, alongside component-level static adapters of FiDD~\cite{Huang2026FiDD} (Type-III pairing), MPA~\cite{Xu2026MPA} (single-copy KZG+Merkle), SearchAudit~\cite{Miao2025} (keyword-batched pairings), and an exact-set reference (ARC-Indexed) executed on dedicated physical cores under the same \texttt{py-ecc} BLS12-381 backend. Because these external schemes cannot derive keyless closures, they use an owner-provisioned exact dependency directory accounted for separately. Across both segments, the internal interfaces account for 54 requests, and the external comparison adds 72 requests and 28 setups.
+For RQ2, three matched cohorts per target count $r\in\{1,16,256\}$ are evaluated across ARC-Audit's keyless ARC-Public (\textsf{PACA}, Algorithm~\ref{alg:audit}), authorized Owner-MinRef (which decrypts references first), and Public-Download interfaces, alongside component-level static adapters of FiDD~\cite{Huang2026FiDD} (Type-III pairing), MPA~\cite{Xu2026MPA} (single-copy KZG+Merkle), SearchAudit~\cite{Miao2025} (keyword-batched pairings), and an exact-set reference (ARC-Indexed) fixed on static daily snapshots on dedicated physical cores under the same \texttt{py-ecc} BLS12-381 backend to isolate core verification costs. Because these external schemes cannot derive keyless closures, they use an owner-provisioned exact dependency directory accounted for separately. Across both segments, the internal interfaces account for 54 requests, and the external comparison adds 72 requests and 28 setups.
 
-For RQ3, \textsf{AER} (Exact, Algorithm~\ref{alg:recovery}) and Conservative recovery are cross-evaluated across Dictionary, Uniform, Freq-Dict (ranked on disjoint prefix reference records), and NoEC under RS$(10,8)$ with a 10\% ciphertext budget ($\beta{=}0.10$). Full-coverage ARC-Audit ($\beta{=}0.30$, $1.26\times$) is further compared against native-redundancy adapters of TREAT~\cite{Taurone2024TREAT} (4-of-5 random linear network coding, RLNC, $1.29\times$), RepEC+~\cite{Zuo2022RepECPlus} (replication-and-RS core, $1.59$--$1.60\times$), and RampDedup~\cite{Li2024TNSE} (Cauchy ramp secret sharing, $2.18\times$), with native storage ratios reported explicitly. Each loss rate uses 250 matched fault cases per segment (50 cases for each of five layouts). Across three loss rates, the eight internal controls yield 12,000 outcomes and the three external controls yield 4,500. An auxiliary budget evaluation across $\beta$ selects the $\beta{=}0.10$ baseline cap and $\beta{=}0.30$ full-coverage point. Clean tests evaluate all 11 controls on 30 cases under one layout per segment, yielding 660 outcomes.
+For RQ3, \textsf{AER} (Exact, Algorithm~\ref{alg:recovery}) and Conservative recovery are cross-evaluated across Dictionary, Uniform, Freq-Dict (ranked on disjoint prefix reference records), and NoEC under RS$(10,8)$ with a 10\% ciphertext budget ($\beta{=}0.10$). Full-coverage ARC-Audit ($\beta{=}0.30$, $1.26\times$) is further compared against native-redundancy adapters of TREAT~\cite{Taurone2024TREAT} (4-of-5 random linear network coding, RLNC, $1.29\times$), RepEC+~\cite{Zuo2022RepECPlus} (replication-and-RS core, $1.59$--$1.60\times$), and RampDedup~\cite{Li2024TNSE} (Cauchy ramp secret sharing, $2.18\times$), with native storage ratios reported explicitly. Each loss rate uses 250 matched fault cases per segment (50 cases for each of five layouts). Across three loss rates, the eight internal controls yield 12,000 outcomes and the three external controls yield 4,500. An auxiliary budget evaluation across $\beta$ selects the $\beta{=}0.10$ baseline cap (38.8\% page coverage) and $\beta{=}0.30$ full-coverage point (100.0\% page coverage at $1.26\times$ storage under RS$(10,8)$). Clean tests evaluate all 11 controls on 30 cases under one layout per segment, yielding 660 outcomes.
 
 \emph{Erasure model and statistics.}
 RQ3 tests five protection layouts per segment at nominal loss rates $\alpha\in\{0.001,0.01,0.05\}$ with 50 matched single-record cases per layout (250 cases/point). Each scheme draws $\lceil\alpha N_{\mathrm{fault}}\rceil$ fixed-count erasures without replacement from its own encoded object pool over matched target records ($N_{\mathrm{fault}}{=}5{,}000/4{,}765$ for $\beta{=}0.10$ ARC-Audit; $5{,}700/5{,}435$ for $\beta{=}0.30$; $5{,}705/5{,}435$ for TREAT; $6{,}894/6{,}613$ for RepEC+; and $27{,}348/26{,}070$ for RampDedup). Pointwise 95\% Wilson confidence intervals are reported for recovery success, together with median latency over successful fault requests and 30 clean-recovery checks per control.
+
+\setcounter{dbltopnumber}{2}
+\begin{figure*}[t]\centering
+\includegraphics[width=0.78\textwidth]{figures/c2_arc_audit.pdf}
+\caption{Internal audit traffic and local processing time with reused contexts (RQ2). Traffic sums declarations, challenges, stage-1 material, and responses; ARC-Public executes \textsf{PACA} (Alg.~\ref{alg:audit}).}
+\label{fig:key-c2}\end{figure*}
 
 \begin{table}[!t]\centering\scriptsize
 \caption{FULL-DATASET SEALED STORAGE AND CONSTRUCTION COST (RQ1, 7 DAILY BATCHES)}\label{tab:rq1-ext}
@@ -592,15 +599,15 @@ t2 & \textbf{ARC-Audit (CCG)} & \textbf{18.738} & 2,723.4 & 528.2 & 2,193.0 & \t
  & GreedyGD~\cite{Hurst2024GreedyGD} & 40.050 & 0.92 & 102.7 & 7,222.3 & 7,327.0\\
  & RAW & 151.702 & 0.90 & 0.16 & 18,588.7 & 18,590.7\\\bottomrule
 \end{tabular}
-\tabnote{t1/t2 denote \texttt{train1} (3 days, 216,001 rows) and \texttt{train2} (4 days, 226,801 rows). Values sum per-day medians (2 builds/day) under identical \textsf{BST} (Alg.~\ref{alg:seal}, \texttt{py-ecc} BLS12-381) sealing; EntroGD/GreedyGD ran in a 6-worker pool ($\sim$0.77 vs.\ $\sim$0.51 s/page tagging).}
+\tabnote{t1/t2 denote \texttt{train1} (3 days, 216,001 rows) and \texttt{train2} (4 days, 226,801 rows). Values sum per-day medians (2 builds/day) under identical \textsf{BST} (Alg.~\ref{alg:seal}, \texttt{py-ecc} BLS12-381) sealing; EntroGD/GreedyGD ran in a 6-worker pool ($\sim$0.77 vs.\ $\sim$0.51 s/page tagging). Owner includes ARC-Audit's optional plaintext base catalog (3,053.5/2,546.7 KiB), whereas baseline wrappers store only keys/pins (clients pin 64/96 B/batch).}
 \end{table}
 
 \subsection{RQ1: Storage and Secure Construction}
-Cross-field grouping via \textsf{CCG} (Algorithm~\ref{alg:grouping}, sealed with \textsf{BST}) achieves the lowest sealed cloud storage across all seven daily batches (Fig.~\ref{fig:key-c1}, Table~\ref{tab:rq1-ext}) while shifting moderate codec work and base state to the owner. \textsf{CCG} reduces batch storage to 19.601 and 18.738 MiB---13.90\%/19.43\% below Block-CZ-256, 35.49\%/36.11\% below EntroGD~\cite{Zhao2026EntroGD}, and 50.63\%/53.21\% below GreedyGD~\cite{Hurst2024GreedyGD} (compared with 144.46/151.70 MiB for RAW). Because per-page BLS12-381 tagging dominates sealing time, producing fewer ciphertext pages (4,557/4,351 vs.\ 6,832--9,334 pages) lowers \textsf{CCG}'s measured total build time (2,778.9/2,722.4 s) by 49.36\%/47.91\% relative to EntroGD and by 61.33\%/62.84\% relative to GreedyGD (and by $\sim$22\%--44\% when normalized to equal single-core tagging rate), despite higher codec time (533.5/528.2 s) and owner base state (3,206.7/2,723.4 KiB). All 70 daily builds reconstruct canonical records losslessly.
+Cross-field grouping via \textsf{CCG} (Algorithm~\ref{alg:grouping}, sealed with \textsf{BST}) achieves the lowest sealed cloud storage across all seven daily batches (Fig.~\ref{fig:key-c1}, Table~\ref{tab:rq1-ext}) while retaining an optional plaintext base catalog at the owner (3,206.7/2,723.4 KiB; neither public verifiers nor authorized retrievers require this catalog, pinning only 64/96 B/batch). \textsf{CCG} reduces batch storage to 19.601 and 18.738 MiB---13.90\%/19.43\% below Block-CZ-256, 35.49\%/36.11\% below EntroGD~\cite{Zhao2026EntroGD}, and 50.63\%/53.21\% below GreedyGD~\cite{Hurst2024GreedyGD} (compared with 144.46/151.70 MiB for RAW). Relative to an unmerged per-field GD ablation, cross-field merging further reduces sealed cloud storage by 10.80\%/11.44\% and tagging time by 13.11\%/15.49\%, while cost-confirmed RAW fallback guarantees that low-repetition or noisy streams never exceed ungrouped RAW size. Under the \texttt{py-ecc} prototype, where per-page BLS12-381 tagging dominates sealing time, producing fewer ciphertext pages (4,557/4,351 vs.\ 6,832--9,334 pages) lowers \textsf{CCG}'s measured total build time (2,778.9/2,722.4 s) by 49.36\%/47.91\% relative to EntroGD and by 61.33\%/62.84\% relative to GreedyGD (and by $\sim$22\%--44\% at equal single-core tagging rate); when accelerated with native \texttt{blst} tagging (Section~\ref{sec:eval}-C/E), per-batch tagging drops to seconds and \textsf{CCG}'s one-time offline Python grouping (533.5/528.2 s) becomes the primary build cost traded for permanent storage savings. All 70 daily builds reconstruct canonical records losslessly.
 
 \begin{figure*}[t]\centering
-\includegraphics[width=0.82\textwidth]{figures/c2_ext_audit.pdf}
-\caption{Online audit traffic and latency against FiDD~\cite{Huang2026FiDD}, MPA~\cite{Xu2026MPA}, and SearchAudit~\cite{Miao2025} (\texttt{py-ecc} BLS12-381, RQ2). Error bars show min--max ranges over 3 matched cohorts; directory baselines omit their 1,035.6 MiB directory from wire traffic.}
+\includegraphics[width=0.78\textwidth]{figures/c2_ext_audit.pdf}
+\caption{Online audit traffic and latency against FiDD~\cite{Huang2026FiDD}, MPA~\cite{Xu2026MPA}, and SearchAudit~\cite{Miao2025} (\texttt{py-ecc} BLS12-381, RQ2). Error bars show min--max ranges over 3 matched cohorts; directory baselines omit their 1,035.6 MiB directory from wire traffic (see Table~\ref{tab:rq2-ext} for concurrency note).}
 \label{fig:ext-c2}\end{figure*}
 
 \subsection{RQ2: Public Audit Communication and Computation}
@@ -610,10 +617,10 @@ Over the same public closure, proof aggregation reduces application traffic by m
 \emph{Proof aggregation control.}
 Table~\ref{tab:c2-mechanisms} isolates proof aggregation on two 16-target requests: aggregating page authenticators reduces proof size by $>125\times$ and verification time by $>68\times$ while rejecting mutated ciphertexts.
 
-\begin{table}[tb]\centering\scriptsize
+\begin{table}[tb]\centering\footnotesize
 \caption{PROOF AGGREGATION CONTROL FOR TWO 16-TARGET REQUESTS (RQ2)}
 \label{tab:c2-mechanisms}
-\setlength{\tabcolsep}{3.2pt}
+\setlength{\tabcolsep}{3.0pt}
 \begin{tabular}{@{}lrrrr@{}}\toprule
  & \multicolumn{2}{c}{train1} & \multicolumn{2}{c}{train2}\\
 \cmidrule(lr){2-3}\cmidrule(l){4-5}
@@ -647,17 +654,19 @@ SearchAudit~\cite{Miao2025} & 256 & 4,006/3,720 & 2,387.3/2,307.5 & 873.8/840.0\
 \end{table}
 
 \begin{figure*}[t]\centering
-\includegraphics[width=0.80\textwidth]{figures/c3_arc_audit.pdf}
+\includegraphics[width=0.78\textwidth]{figures/c3_arc_audit.pdf}
 \caption{Authenticated recovery under erasures ($\beta{=}0.10$, RQ3; 250 cases/point). Left: recovery success (95\% Wilson CIs); right: median successful recovery time excluding sidecar initialization (95\% bootstrap CIs). Exact runs \textsf{AER} (Alg.~\ref{alg:recovery}); Conservative fetches $U(T)$ directly.}
 \label{fig:key-c3}\end{figure*}
 
-\setcounter{dbltopnumber}{2}
 \begin{figure*}[t]\centering
-\includegraphics[width=0.80\textwidth]{figures/c3_ext_recovery.pdf}
+\includegraphics[width=0.78\textwidth]{figures/c3_ext_recovery.pdf}
 \caption{Selective recovery vs.\ TREAT~\cite{Taurone2024TREAT}, RepEC+~\cite{Zuo2022RepECPlus}, and RampDedup~\cite{Li2024TNSE} (RQ3, 250 matched cases/point). Left: recovery success (95\% Wilson CIs); right: median successful repair time (details in Table~\ref{tab:rq3-ext}). Legend labels report actual storage ratios.}
 \label{fig:ext-c3}\end{figure*}
 
 \subsection{RQ3: Authenticated Recovery and Protection Allocation}
+\emph{Protection placement and dependency selection.}
+Under the 10\% budget cap, prioritizing shared dictionary pages consistently outperforms uniform redundancy (Fig.~\ref{fig:key-c3}). With Exact recovery (\textsf{AER}, Algorithm~\ref{alg:recovery}) at $\alpha{=}0.01$, Dictionary reaches 74.0\% on both segments versus 61.2\%/65.6\% for Uniform (+12.8/+8.4 pp) and 45.6\%/46.8\% for NoEC (at $\alpha{=}0.001$, Dictionary reaches 95.2\%/97.6\% vs.\ 94.0\%/95.6\% for Uniform). Ranking pages by reference-workload frequency (Freq-Dict) slightly outperforms Dictionary on \texttt{train1} at $\alpha{=}0.01$ (76.4\% vs.\ 74.0\%, tying at 74.0\% on \texttt{train2}) and provides a further gain at $\alpha{=}0.05$ (17.2\%/26.0\% vs.\ 14.8\%/21.6\%, per-layout differences $-2$ to $+8$ pp and $0$ to $+12$ pp). Holding Dictionary protection fixed at $\alpha{=}0.05$, Exact recovers all targets recovered by Conservative and raises recovery from 10.8\% to 14.8\% on \texttt{train1} (37/250 vs.\ 27/250) and from 18.0\% to 21.6\% on \texttt{train2} (54/250 vs.\ 45/250). An erased dictionary page outside the exact dependency set can prevent Conservative recovery even when all pages needed for the record are available. Because Exact fetches fewer authenticated bytes, it achieves more than $2\times$ lower clean recovery latency (3.69/3.51 ms vs.\ 8.99/7.21 ms). Under 5\% erasures, it also reduces latency for both successful requests (4.30/4.07 ms vs.\ 11.93/7.08 ms; Conservative's slight dip on \texttt{train2} reflects survivorship bias toward smaller daily batches) and failed requests (0.41/0.46 ms vs.\ 5.81/3.89 ms).
+
 \begin{table}[tb]\centering\scriptsize
 \caption{FULL-DATASET SELECTIVE RECOVERY AGAINST PUBLISHED SCHEMES (RQ3, 250 CASES/POINT)}\label{tab:rq3-ext}
 \setlength{\tabcolsep}{2.0pt}\renewcommand{\arraystretch}{0.90}
@@ -676,8 +685,6 @@ RampDedup~\cite{Li2024TNSE} ($2.18\times$) & 0.05 & 88.4/89.2 & 47.59/36.50 & 60
 \end{tabular}
 \tabnote{ARC: ARC-Audit (\textsf{AER}+Dictionary). At $\alpha{=}0.001$, ARC $\beta{=}0.30$ and external schemes reach 100.0\% (ARC $\beta{=}0.10$: 95.2\%/97.6\%). All rows run on a pinned core (\texttt{CPU 0} for $\beta{=}0.30$): repair times include reader/sidecar initialization (excluded in Fig.~\ref{fig:key-c3}); DL is median downloaded original+parity bytes.}
 \end{table}
-\emph{Protection placement and dependency selection.}
-Under the 10\% budget cap, prioritizing shared dictionary pages consistently outperforms uniform redundancy (Fig.~\ref{fig:key-c3}). With Exact recovery (\textsf{AER}, Algorithm~\ref{alg:recovery}) at $\alpha{=}0.01$, Dictionary reaches 74.0\% on both segments versus 61.2\%/65.6\% for Uniform (+12.8/+8.4 pp) and 45.6\%/46.8\% for NoEC (at $\alpha{=}0.001$, Dictionary reaches 95.2\%/97.6\% vs.\ 94.0\%/95.6\% for Uniform). Ranking pages by reference-workload frequency (Freq-Dict) slightly outperforms Dictionary on \texttt{train1} at $\alpha{=}0.01$ (76.4\% vs.\ 74.0\%, tying at 74.0\% on \texttt{train2}) and provides a further gain at $\alpha{=}0.05$ (17.2\%/26.0\% vs.\ 14.8\%/21.6\%, per-layout differences $-2$ to $+8$ pp and $0$ to $+12$ pp). Holding Dictionary protection fixed at $\alpha{=}0.05$, Exact recovers all targets recovered by Conservative and raises recovery from 10.8\% to 14.8\% on \texttt{train1} (37/250 vs.\ 27/250) and from 18.0\% to 21.6\% on \texttt{train2} (54/250 vs.\ 45/250). An erased dictionary page outside the exact dependency set can prevent Conservative recovery even when all pages needed for the record are available. Because Exact fetches fewer authenticated bytes, it achieves more than $2\times$ lower clean recovery latency (3.69/3.51 ms vs.\ 8.99/7.21 ms). Under 5\% erasures, it also reduces latency for both successful requests (4.30/4.07 ms vs.\ 11.93/7.08 ms; Conservative's slight dip on \texttt{train2} reflects survivorship bias toward smaller daily batches) and failed requests (0.41/0.46 ms vs.\ 5.81/3.89 ms).
 
 \emph{Comparison with published recovery schemes.}
 Fig.~\ref{fig:ext-c3} and Table~\ref{tab:rq3-ext} compare ARC-Audit ($\beta{=}0.10$ at $1.10\times$ and full-coverage $\beta{=}0.30$ at $1.26\times$) against TREAT~\cite{Taurone2024TREAT} ($1.29\times$), RepEC+~\cite{Zuo2022RepECPlus} ($1.59$--$1.60\times$), and RampDedup~\cite{Li2024TNSE} ($2.18\times$). All 4,004 recovered records across the three external schemes (alongside every successful ARC-Audit recovery) match canonical ground truth exactly. At nearly equal storage ($1.26\times$ vs.\ $1.29\times$), ARC-Audit ($\beta{=}0.30$) outperforms TREAT by 5.2/6.4 pp at $\alpha{=}0.01$ (100.0\%/99.6\% vs.\ 94.8\%/93.2\%) and by 47.6/56.8 pp at $\alpha{=}0.05$ (72.4\%/76.4\% vs.\ 24.8\%/19.6\%). At $\alpha{=}0.05$, median downloads per successful recovery are 412/388 KiB versus 1,324/1,216 KiB for TREAT. At the same erasure rate, full-coverage ARC-Audit improves recovery over RepEC+ by 13.2/12.4 pp with 21\% less storage, while downloading 76/68 KiB more per successful recovery (median). Median successful repair times are 9.95/6.48 ms for full-coverage ARC-Audit versus 24.23/19.83 ms for TREAT and 58.64/46.37 ms for RepEC+, all including reader and sidecar initialization. RampDedup attains the highest survival at $\alpha{=}0.05$ (88.4\%/89.2\%) but incurs $2.18\times$ storage, median downloads of 602/582 KiB, and 36.5--48.0 ms repair latency.
@@ -704,13 +711,15 @@ CRMRDA~\cite{Li2026MultiReplica} & 0.69/6.76 & 2,028/4,325 & 28/1,434 & 826.8 \\
 \tabnote{Medians over 21 cases/(scheme,$r$) on \texttt{CPU 0} across $r{\in}\{1,16,64,256\}$ (588 obs.; 100\% pass, zero re-tagging). Rep.: measured erasure repair+write-back; Audit+Rep.: measured 3-round native \texttt{blst} \texttt{Prove+Verify} (clean, 1-byte tamper, re-audit) + Rep.\ (RSA for CRMRDA); Wire: 3 rounds + repair DL/WB; Res.: 7-batch cloud + dir.\ (0/1,035.6 MiB; SearchAudit also persists 1,810.7 MiB index/tag state).}
 \end{table}
 
-Table~\ref{tab:lifecycle} reports measured single-batch lifecycle overhead across all seven schemes on \texttt{CPU 0} over $r{\in}\{1,16,64,256\}$ via a native \texttt{blst} worker for all BLS12-381 schemes (588 obs.; 100\% pass, zero re-tagging; $r{=}1/256$ shown). Per single-batch request (median 1,413 audited pages at $r{=}256$), single-round native \texttt{blst} auditing takes 10.52--10.56 ms ($r{=}1$) and 38.83--39.54 ms ($r{=}256$) for ARC-Audit vs.\ 58.92 ms (FiDD+RepEC+), 86.47 ms (MPA+TREAT), 1,435.7 ms (CRMRDA), and 1,865.4 ms (SearchAudit+RampDedup) at $r{=}256$. Without an external directory, keyless \textsf{PACA} incurs a modest single-target baseline at $r{=}1$ (35.7 vs.\ 21.3--32.4 ms) that amortizes rapidly as $r$ grows. Combined native audit+repair latency scales sublinearly through 79.2--80.0 ms ($r{=}16$) and 133.9--137.5 ms ($r{=}64$) to 213.1--218.4 ms ($r{=}256$)---$1.27\times$--$1.31\times$ faster than FiDD+RepEC+, $2.15\times$--$2.21\times$ faster than MPA+TREAT, $19.8\times$--$20.3\times$ faster than CRMRDA ($56.9\times$ at $r{=}1$), and $21.7\times$--$22.2\times$ faster than SearchAudit+RampDedup. Including host-side assembly and Python--Rust IPC, full local wall time at $r{=}256$ remains lowest for ARC-Audit (247.9--254.7 ms vs.\ 303.1\slash 494.2\slash 4,325.4\slash 5,937.6 ms for FiDD+RepEC+\slash MPA+TREAT\slash CRMRDA\slash SearchAudit+RampDedup). Measured \textsf{AER} repair+write-back (4.67\slash 17.61\slash 39.80\slash 100.84 ms for $\beta{=}0.30$) is $1.03\times$--$3.47\times$ faster than all three deduplicated composites, avoiding Conservative's $2.92\times$ single-target wire penalty (354 vs.\ 1,033 KiB; $3.02\times$ on repair alone: 336 vs.\ 1,016 KiB); CRMRDA attains lower repair latency and wire traffic via direct 3-replica copies at the cost of $17.5\times$--$19.8\times$ higher storage and $19.8\times$--$56.9\times$ slower RSA auditing. At $r{=}256$, ARC-Audit matches FiDD+RepEC+ wire traffic (5,697 vs.\ 5,699 KiB) while cutting traffic by $5.26\times$\slash $3.17\times$ below MPA+TREAT\slash SearchAudit+RampDedup. Eliminating the 1,035.6 MiB external directory while keeping cloud storage compact (41.77--47.25 vs.\ 45.94--56.35 MiB), ARC-Audit reduces total resident storage by $17.5\times$--$19.8\times$ vs.\ CRMRDA (826.8 MiB), $22.9\times$--$26.1\times$ vs.\ MPA+TREAT\slash FiDD+RepEC+, and $61.9\times$--$70.0\times$ vs.\ SearchAudit+RampDedup.
+Unlike RQ2's uniform \texttt{py-ecc} comparison, RQ4 executes all six BLS12-381 schemes through a cross-verified persistent native Rust \texttt{blst} worker (producing byte-identical proofs and wire sizes to \texttt{py-ecc}) so that closed-loop latency is compared on a realistic footing alongside RSA-based CRMRDA. Table~\ref{tab:lifecycle} reports measured single-batch lifecycle overhead across all seven schemes on \texttt{CPU 0} over $r{\in}\{1,16,64,256\}$ (588 obs.; 100\% pass, zero re-tagging; $r{=}1/256$ shown). Per single-batch request (median 1,413 audited pages at $r{=}256$), single-round native \texttt{blst} auditing takes 10.52--10.56 ms ($r{=}1$) and 38.83--39.54 ms ($r{=}256$) for ARC-Audit vs.\ 58.92 ms (FiDD+RepEC+), 86.47 ms (MPA+TREAT), 1,435.7 ms (CRMRDA), and 1,865.4 ms (SearchAudit+RampDedup) at $r{=}256$. Without an external directory, keyless \textsf{PACA} incurs a modest single-target baseline at $r{=}1$ (35.7 vs.\ 21.3--32.4 ms) that amortizes rapidly as $r$ grows. Combined native audit+repair latency scales sublinearly through 79.2--80.0 ms ($r{=}16$) and 133.9--137.5 ms ($r{=}64$) to 213.1--218.4 ms ($r{=}256$)---$1.27\times$--$1.31\times$ faster than FiDD+RepEC+, $2.15\times$--$2.21\times$ faster than MPA+TREAT, $19.8\times$--$20.3\times$ faster than CRMRDA ($56.9\times$ at $r{=}1$), and $21.7\times$--$22.2\times$ faster than SearchAudit+RampDedup. Including host-side assembly and Python--Rust IPC, full local wall time at $r{=}256$ remains lowest for ARC-Audit (247.9--254.7 ms vs.\ 303.1\slash 494.2\slash 4,325.4\slash 5,937.6 ms for FiDD+RepEC+\slash MPA+TREAT\slash CRMRDA\slash SearchAudit+RampDedup).
+
+Measured \textsf{AER} repair+write-back (4.67\slash 17.61\slash 39.80\slash 100.84 ms for $\beta{=}0.30$) is $1.03\times$--$3.47\times$ faster than all three deduplicated composites, avoiding Conservative's $2.92\times$ single-target wire penalty (354 vs.\ 1,033 KiB; $3.02\times$ on repair alone: 336 vs.\ 1,016 KiB); CRMRDA attains lower repair latency and wire traffic via direct 3-replica copies at the cost of $17.5\times$--$19.8\times$ higher storage and $19.8\times$--$56.9\times$ slower RSA auditing. At $r{=}256$, ARC-Audit matches FiDD+RepEC+ wire traffic (5,697 vs.\ 5,699 KiB) while cutting traffic by $5.26\times$\slash $3.17\times$ below MPA+TREAT\slash SearchAudit+RampDedup. Eliminating the 1,035.6 MiB external directory while keeping cloud storage compact (41.77--47.25 vs.\ 45.94--56.35 MiB), ARC-Audit reduces total resident storage by $17.5\times$--$19.8\times$ vs.\ CRMRDA (826.8 MiB), $22.9\times$--$26.1\times$ vs.\ MPA+TREAT\slash FiDD+RepEC+, and $61.9\times$--$70.0\times$ vs.\ SearchAudit+RampDedup.
 \section{Conclusion and Future Work}
 This paper presented ARC-Audit, a framework unifying public integrity auditing and authenticated record recovery over shared-compressed IIoT data via a single signed layout. Keyless verifiers build an authenticated recovery closure (ARC) over potential dictionary dependencies to verify a fresh aggregate proof (\textsf{PACA}), whereas authorized retrievers decrypt references first to resolve exact dependencies (\textsf{AER}) under uniform checks on direct and RS-repaired pages. Across two HAI segments (seven batches), \textsf{CCG} reduced sealed cloud storage by 13.9\%--19.4\% vs.\ Block-CZ-256 and 35.5\%--53.2\% vs.\ EntroGD/GreedyGD, while \textsf{PACA} reduced 256-target audit traffic by 39$\times$--69$\times$ vs.\ MPA and SearchAudit without external directories. Under 5\% erasures, exact retrieval gained 3.6--4.0 pp over conservative retrieval, full-coverage ARC-Audit ($1.26\times$) outperformed TREAT and RepEC+, and ARC-Audit passed all six lifecycle stages (100\%) with 17.5$\times$--19.8$\times$ less total storage than CRMRDA and $1.03\times$--$3.47\times$ faster batch repair at full coverage ($\beta{=}0.30$) across $r{\in}\{1,16,64,256\}$ than composite baselines.
 
 Future work will add dynamic record appends, cross-batch dictionary reuse, Merkle-authenticated manifest slicing for edge verifiers, correlated failure evaluations across heterogeneous IIoT datasets, and oblivious retrieval to hide BaseID-driven access traces.
 
-\IEEEtriggeratref{41}
+\IEEEtriggeratref{36}
 \def\IEEEbibitemsep{0pt}\bibliographystyle{IEEEtran}
 \bibliography{IEEEabrv,bstcontrol,references}
 \end{document}
