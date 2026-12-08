@@ -312,7 +312,6 @@ e(\sigma,g_2)=e\left(\sum_{p\in U}\nu_pH(W_p)+\sum_j\mu_ju_j,Y\right).
 \EndIf
 \State Partition $T=\bigsqcup_{b\in\mathcal B_T}T_b$
 \ForEach{$b\in\mathcal B_T$}
-  \Statex \hspace*{\algorithmicindent}\textit{// Verifier: manifest authentication \& closure planning}
   \If{\raggedright ${H_{\mathrm{dig}}(M_b)\neq h_{M,b}} \lor \neg\operatorname{Sig.Verify}_{pk_{\mathrm{sig},b}}(M_b,\mathsf{sig}_{M_b}) \lor \neg\operatorname{Valid}(T_b,\mathsf{pp}_b)$}
     \State \Return \texttt{REJECT}
   \EndIf
@@ -321,12 +320,10 @@ e(\sigma,g_2)=e\left(\sum_{p\in U}\nu_pH(W_p)+\sum_j\mu_ju_j,Y\right).
   \State Compute $\mathsf{ctx}_b\gets H_{\mathrm{dig}}(h_{M,b}\|\mathsf{fp}(\mathsf{pp}_b)\|T_b\|U_b\|\mathrm{policy}\|\mathrm{sid}\|\eta_b)$
   \State Expand $\nu_p\gets\operatorname{Expand}_{\mathbb F_q^*}(\mathsf{ctx}_b,p)$ for each $p\in U_b$
   \State \Send $\mathsf{chal}_b=(b,T_b,U_b,\eta_b)$ to CSP
-  \Statex \hspace*{\algorithmicindent}\textit{// CSP: aggregate proof generation}
   \State Recompute $\mathsf{ctx}'_b$ and expand $\{\nu_p\}_{p\in U_b}$ from $\mathsf{chal}_b$
   \State Compute $\sigma_b\gets\sum_{p\in U_b}\nu_p\tau_p\in\mathbb G_1$
   \State Compute $\mu_{b,j}\gets\sum_{p\in U_b}\nu_pm_{p,j}\bmod q$ for $j\in[1,s]$
   \State \Send $\pi_b=(\sigma_b,\boldsymbol\mu_b,\mathsf{ctx}'_b)$ to Verifier
-  \Statex \hspace*{\algorithmicindent}\textit{// Verifier: framing checks \& pairing verification}
   \If{$\mathsf{ctx}'_b\neq\mathsf{ctx}_b \lor \sigma_b\notin\mathbb G_1 \lor \exists j:\mu_{b,j}\notin[0,q)$}
     \State \Return \texttt{REJECT}
   \EndIf
@@ -354,7 +351,6 @@ Each serialized aggregate proof consists of a 6-byte framing header, a 48-byte $
 \If{$M_R\neq\bot \land ({H_{\mathrm{dig}}(M_R)\neq h_R} \lor \neg\operatorname{Sig.Verify}_{pk_R}(M_R,\mathsf{sig}_R) \lor {M_R.h_M\neq h_M})$}
   \State \Return $\bot$
 \EndIf
-\Statex \textit{// Stage 1: authenticate references and resolve $D(T)$}
 \State Set $D_0(T)\gets S\cup\bigcup_{i\in T,g}R_g(i)$ and $\mathcal C\gets\varnothing$
 \ForEach{$p\in D_0(T)$}
   \State $F_p\gets\Call{VerifiedOpen}{p}$
@@ -368,7 +364,6 @@ Each serialized aggregate proof consists of a 6-byte framing header, a 48-byte $
   \State \Return $\bot$
 \EndIf
 \State Resolve $D(T)\gets D_0(T)\cup\bigcup_{i\in T}\bigl(L(i)\cup\bigcup_g(V_g(i)\cup\Phi_{\mathcal L}(L_{g,\mathrm{ID}_{i,g}}))\bigr)$
-\Statex \textit{// Stage 2: fetch remaining exact pages and decode}
 \ForEach{$p\in D(T)\setminus\operatorname{dom}(\mathcal C)$}
   \State $F_p\gets\Call{VerifiedOpen}{p}$
   \If{$F_p=\bot$}
@@ -566,15 +561,11 @@ This section evaluates ARC-Audit across four questions mapped to Section~\ref{se
 \emph{Dataset and prototype.}
 The evaluation uses the \texttt{train1} (216,001 records, 3 daily batches) and \texttt{train2} (226,801 records, 4 daily batches) segments of the HAI 21.03 industrial control dataset~\cite{Shin2021HAI}, where each record has 84 decimal-canonicalized columns (1 timestamp, 79 process fields, and 4 attack indicators) and each daily batch is sealed independently. Paired results throughout this section follow \texttt{train1}/\texttt{train2} order. All experiments run on Ubuntu 22.04.5 LTS (WSL2, Linux 6.6) on an Intel Core i5-14600KF (14 cores, 20 threads) with 32~GB host RAM (16~GB allocated to WSL2). The Python 3.10 prototype (NumPy, \texttt{cryptography}, \texttt{py-ecc}) implements AES-256-GCM, Ed25519, full-page BLS12-381 authenticators, and ciphertext RS$(10,8)$, complemented by native Rust \texttt{blst} (v0.3.17) BLS12-381 microbenchmarks and a native RQ4 worker. Reported request timings cover online dependency planning and protocol execution over initialized contexts (for RQ4, target page sets are pre-selected before loop timing), excluding input preparation and independent canonical-equality verification. The prototype, native \texttt{blst} worker, and baseline adapters will be released upon publication.
 
-\emph{Baselines and metrics.}
-For RQ1, \textsf{CCG} (Algorithm~\ref{alg:grouping}, sealed with \textsf{BST}; $\min(50{,}000,n)$ merge-ranking sample, $\rho{=}1$) is compared against Block-CZ-256 (256-record blocks, Zstd level 3~\cite{RFC8878}), RAW, and two published GD encoders, GreedyGD~\cite{Hurst2024GreedyGD} and EntroGD~\cite{Zhao2026EntroGD}, across all seven daily batches. Under identical sealing, cloud storage (ciphertext, tags, manifest), owner private state, and end-to-end build time are reported as medians over two builds per batch (70 daily builds across the five methods).
-
-For RQ2, three matched cohorts per target count $r\in\{1,16,256\}$ are evaluated across ARC-Audit's keyless ARC-Public (\textsf{PACA}, Algorithm~\ref{alg:audit}), authorized Owner-MinRef (which decrypts references first), and Public-Download interfaces, alongside component-level static adapters of FiDD~\cite{Huang2026FiDD} (Type-III pairing), MPA~\cite{Xu2026MPA} (single-copy KZG+Merkle), SearchAudit~\cite{Miao2025} (keyword-batched pairings), and an exact-set reference (ARC-Indexed) fixed on static daily snapshots on dedicated physical cores under the same \texttt{py-ecc} BLS12-381 backend to isolate core verification costs. Because these external schemes cannot derive keyless closures, they use an owner-provisioned exact dependency directory accounted for separately. Across both segments, the internal interfaces account for 54 requests, and the external comparison adds 72 requests and 28 setups.
-
-For RQ3, \textsf{AER} (Exact, Algorithm~\ref{alg:recovery}) and Conservative recovery are cross-evaluated across Dictionary, Uniform, Freq-Dict (ranked on disjoint prefix reference records), and NoEC under RS$(10,8)$ with a 10\% ciphertext budget ($\beta{=}0.10$). Full-coverage ARC-Audit ($\beta{=}0.30$, $1.26\times$) is further compared against native-redundancy adapters of TREAT~\cite{Taurone2024TREAT} (4-of-5 random linear network coding, RLNC, $1.29\times$), RepEC+~\cite{Zuo2022RepECPlus} (replication-and-RS core, $1.59$--$1.60\times$), and RampDedup~\cite{Li2024TNSE} (Cauchy ramp secret sharing, $2.18\times$), with native storage ratios reported explicitly. Each loss rate uses 250 matched fault cases per segment (50 cases for each of five layouts). Across three loss rates, the eight internal controls yield 12,000 outcomes and the three external controls yield 4,500. An auxiliary budget evaluation across $\beta$ selects the $\beta{=}0.10$ baseline cap (38.8\% page coverage) and $\beta{=}0.30$ full-coverage point (100.0\% page coverage at $1.26\times$ storage under RS$(10,8)$). Clean tests evaluate all 11 controls on 30 cases under one layout per segment, yielding 660 outcomes.
+\emph{Baselines and RQ protocols.}
+For RQ1, \textsf{CCG} (Algorithm~\ref{alg:grouping}, $\min(50{,}000,n)$ merge-ranking sample, $\rho{=}1$) is compared against Block-CZ-256 (256-record blocks, Zstd level 3~\cite{RFC8878}), RAW, GreedyGD~\cite{Hurst2024GreedyGD}, and EntroGD~\cite{Zhao2026EntroGD} across all seven batches under identical \textsf{BST} sealing (medians over two builds/batch). For RQ2, three matched cohorts per $r\in\{1,16,256\}$ compare keyless ARC-Public (\textsf{PACA}, Algorithm~\ref{alg:audit}), authorized Owner-MinRef, and Public-Download against static-snapshot adapters of FiDD~\cite{Huang2026FiDD}, MPA~\cite{Xu2026MPA}, SearchAudit~\cite{Miao2025}, and an exact-set reference (ARC-Indexed) under the same \texttt{py-ecc} BLS12-381 backend, accounting separately for external exact dependency directories. For RQ3, \textsf{AER} (Exact, Algorithm~\ref{alg:recovery}) and Conservative recovery are evaluated across Dictionary, Uniform, Freq-Dict (ranked on disjoint prefix records), and NoEC under RS$(10,8)$ at $\beta{=}0.10$ (38.8\% page coverage), while full-coverage ARC-Audit ($\beta{=}0.30$, 100\% coverage, $1.26\times$) is compared against TREAT~\cite{Taurone2024TREAT}, RepEC+~\cite{Zuo2022RepECPlus}, and RampDedup~\cite{Li2024TNSE}; RQ4 lifecycle configurations are detailed in Section~\ref{sec:rq4}.
 
 \emph{Erasure model and statistics.}
-RQ3 tests five protection layouts per segment at nominal loss rates $\alpha\in\{0.001,0.01,0.05\}$ with 50 matched single-record cases per layout (250 cases/point). Each scheme draws $\lceil\alpha N_{\mathrm{fault}}\rceil$ fixed-count erasures without replacement from its own encoded object pool over matched target records ($N_{\mathrm{fault}}{=}5{,}000/4{,}765$ for $\beta{=}0.10$ ARC-Audit; $5{,}700/5{,}435$ for $\beta{=}0.30$; $5{,}705/5{,}435$ for TREAT; $6{,}894/6{,}613$ for RepEC+; and $27{,}348/26{,}070$ for RampDedup). Pointwise 95\% Wilson confidence intervals are reported for recovery success, together with median latency over successful fault requests and 30 clean-recovery checks per control.
+RQ3 evaluates five protection layouts per segment at nominal loss rates $\alpha\in\{0.001,0.01,0.05\}$ with 50 matched single-record cases per layout (250 cases/point) plus 30 clean-recovery checks per control. Each scheme draws $\lceil\alpha N_{\mathrm{fault}}\rceil$ fixed-count erasures without replacement from its own encoded object pool over matched target records ($N_{\mathrm{fault}}{=}5{,}000/4{,}765$ for $\beta{=}0.10$ ARC-Audit; $5{,}700/5{,}435$ for $\beta{=}0.30$; $5{,}705/5{,}435$ for TREAT; $6{,}894/6{,}613$ for RepEC+; and $27{,}348/26{,}070$ for RampDedup). Recovery success reports pointwise 95\% Wilson confidence intervals alongside median latency over successful requests.
 
 \setcounter{dbltopnumber}{2}
 \begin{figure*}[t]\centering
