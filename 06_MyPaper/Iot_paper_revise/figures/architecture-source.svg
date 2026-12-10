@@ -1,4 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="754" viewBox="0 0 1200 754">
+<defs>
+<style>.sf { font-family: Arial, Helvetica, sans-serif; font-size: 91%; }</style>
+<g id="calL" transform="scale(1.62)">
+<path fill="currentColor" d="M1.793275-.926526C2.331258-1.763387 2.500623-2.400996 2.630137-2.929016C2.978829-4.303861 3.35741-5.499377 3.975093-6.1868C4.094645-6.316314 4.174346-6.405978 4.493151-6.405978C5.180573-6.405978 5.200498-5.718555 5.200498-5.579078C5.200498-5.399751 5.150685-5.260274 5.150685-5.210461C5.150685-5.140722 5.210461-5.140722 5.220423-5.140722C5.379826-5.140722 5.648817-5.250311 5.897883-5.429639C6.07721-5.569116 6.166874-5.668742 6.166874-6.07721C6.166874-6.615193 5.88792-7.023661 5.330012-7.023661C5.011208-7.023661 4.134496-6.94396 3.158157-5.957659C2.361146-5.140722 1.892902-3.347447 1.703611-2.600249C1.524284-1.912827 1.444583-1.603985 1.145704-1.006227C1.075965-.886675 .816936-.448319 .67746-.318804C.408468-.069738 .308842 .109589 .308842 .159402C.308842 .179328 .328767 .219178 .398506 .219178C.438356 .219178 .647572 .179328 .9066 .009963C1.075965-.089664 1.09589-.109589 1.325031-.348692C1.823163-.33873 2.171856-.249066 2.799502-.069738C3.307597 .069738 3.815691 .219178 4.323786 .219178C5.13076 .219178 5.947696-.388543 6.266501-.826899C6.465753-1.09589 6.525529-1.344956 6.525529-1.374844C6.525529-1.444583 6.465753-1.444583 6.455791-1.444583C6.296389-1.444583 6.057285-1.334994 5.88792-1.215442C5.618929-1.046077 5.599004-.986301 5.539228-.816936C5.489415-.657534 5.429639-.577833 5.389788-.518057C5.310087-.398506 5.300125-.398506 5.150685-.398506C4.672478-.398506 4.174346-.547945 3.516812-.727273C3.237858-.806974 2.689913-.966376 2.191781-.966376C2.062267-.966376 1.92279-.956413 1.793275-.926526Z"/>
+</g>
+<g id="bbF" transform="scale(1.62)">
+<path fill="currentColor" d="M2.580324-3.347447C2.988792-3.347447 3.985056-3.327522 4.064757-2.211706C4.07472-2.092154 4.084682-1.96264 4.244085-1.96264C4.41345-1.96264 4.41345-2.102117 4.41345-2.281445V-4.98132C4.41345-5.140722 4.41345-5.300125 4.244085-5.300125C4.11457-5.300125 4.07472-5.200498 4.064757-5.090909C4.004981-3.935243 3.307597-3.73599 2.580324-3.706102V-5.808219C2.580324-6.475716 2.769614-6.475716 3.008717-6.475716H3.476961C4.752179-6.475716 5.399751-5.788294 5.459527-5.100872C5.469489-5.021171 5.479452-4.871731 5.638854-4.871731C5.808219-4.871731 5.808219-5.031133 5.808219-5.200498V-6.495641C5.808219-6.804483 5.788294-6.824408 5.479452-6.824408H.478207C.298879-6.824408 .139477-6.824408 .139477-6.645081C.139477-6.475716 .328767-6.475716 .408468-6.475716C.976339-6.475716 1.016189-6.396015 1.016189-5.907846V-.916563C1.016189-.448319 .986301-.348692 .458281-.348692C.308842-.348692 .139477-.348692 .139477-.179328C.139477 0 .298879 0 .478207 0H3.35741C3.536737 0 3.686177 0 3.686177-.179328C3.686177-.348692 3.516812-.348692 3.387298-.348692C2.620174-.348692 2.580324-.418431 2.580324-.946451V-3.347447ZM5.459527-6.475716V-6.007472C5.32005-6.156912 5.150685-6.336239 4.921544-6.475716H5.459527ZM4.064757-3.158157C3.915318-3.347447 3.656289-3.496887 3.536737-3.5467C3.726027-3.636364 3.92528-3.795766 4.064757-3.965131V-3.158157ZM1.364882-5.927771C1.364882-6.047323 1.364882-6.296389 1.285181-6.475716H2.34122C2.231631-6.246575 2.231631-5.917808 2.231631-5.828144V-.926526C2.231631-.777086 2.231631-.537983 2.331258-.348692H1.285181C1.364882-.52802 1.364882-.777086 1.364882-.896638V-5.927771Z"/>
+</g>
+</defs>
 <rect x="0" y="0" width="1200" height="754" fill="#FFFFFF"/>
 <g font-family="Times New Roman, serif" fill="#1B2A38">
 
@@ -21,7 +30,7 @@
 
 <!-- CCG Encoding -->
 <rect x="20" y="84" width="242" height="146" rx="4" fill="#FFFFFF" stroke="#3D5266" stroke-width="1.1"/>
-<text x="141" y="106" font-size="17.6" font-weight="bold" text-anchor="middle" fill="#1B2A38">CCG Encoding (Alg. 1)</text>
+<text x="141" y="106" font-size="17.6" font-weight="bold" text-anchor="middle" fill="#1B2A38"><tspan class="sf">CCG</tspan> Encoding (Alg. 1)</text>
 <text x="141" y="128" font-size="16.6" text-anchor="middle" fill="#4B5D6E">Grouped GD → container <tspan font-style="italic">F</tspan></text>
 <rect x="25" y="142" width="22" height="34" fill="#E2E8F0" stroke="#3D5266" stroke-width="1.0"/>
 <text x="36" y="165" font-size="16.6" font-weight="bold" text-anchor="middle" fill="#1B2A38">S</text>
@@ -33,22 +42,24 @@
 <text x="179.5" y="165" font-size="16.6" font-weight="bold" text-anchor="middle" fill="#1B2A38">Dev/RAW</text>
 <rect x="219" y="142" width="37" height="34" fill="#E2E8F0" stroke="#3D5266" stroke-width="1.0"/>
 <text x="237.5" y="165" font-size="16.6" font-weight="bold" text-anchor="middle" fill="#1B2A38">Lbl</text>
-<text x="141" y="210" font-size="16.6" text-anchor="middle" fill="#1B2A38">Output: <tspan font-style="italic">F</tspan> + Public Layout ℒ</text>
+<text x="141" y="210" font-size="16.6" text-anchor="middle" fill="#1B2A38">Output: <tspan font-style="italic">F</tspan> + Public Layout &#x2004;&#x2004;</text>
+<use href="#calL" x="225.2" y="210" color="#1B2A38"/>
 
 <!-- Arrow CCG -> BST -->
-<text x="278" y="140" font-size="16.6" font-weight="bold" text-anchor="middle" fill="#3D5266"><tspan font-style="italic">F</tspan>,ℒ</text>
+<text x="279" y="140" font-size="15.4" font-weight="bold" text-anchor="middle" fill="#3D5266"><tspan font-style="italic">F</tspan>, &#x2004;&#x2004;</text>
+<use href="#calL" transform="translate(282.5, 140) scale(0.93)" color="#3D5266"/>
 <line x1="262" y1="150" x2="286" y2="150" stroke="#3D5266" stroke-width="1.6"/>
 <polygon points="294,150 285.5,145.8 285.5,154.2" fill="#3D5266"/>
 
 <!-- Page Sealing / BST -->
 <rect x="294" y="84" width="250" height="128" rx="4" fill="#FFFFFF" stroke="#3D5266" stroke-width="1.1"/>
-<text x="419" y="103" font-size="17.6" font-weight="bold" text-anchor="middle" fill="#1B2A38">Page Sealing / BST (Alg. 2)</text>
+<text x="419" y="103" font-size="17.6" font-weight="bold" text-anchor="middle" fill="#1B2A38">Page Sealing / <tspan class="sf">BST</tspan> (Alg. 2)</text>
 <rect x="300" y="111" width="238" height="28" rx="3" fill="#F4F7FA" stroke="#3D5266" stroke-width="0.95"/>
-<text x="419" y="129.5" font-size="16.6" text-anchor="middle" fill="#1B2A38">AES-GCM(<tspan font-style="italic">k</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">b</tspan></tspan>,<tspan font-style="italic">N</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">p</tspan></tspan>,<tspan font-style="italic">F</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">p</tspan></tspan>,<tspan font-style="italic">A</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">p</tspan></tspan>)→{<tspan font-style="italic">C</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">p</tspan></tspan>}</text>
+<text x="419" y="129.5" font-size="16.0" text-anchor="middle" fill="#1B2A38"><tspan class="sf">Enc</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">k</tspan><tspan baseline-shift="sub" font-size="70%"><tspan font-style="italic">b</tspan></tspan></tspan>(<tspan font-style="italic">N</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">p</tspan></tspan>, <tspan font-style="italic">F</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">p</tspan></tspan>, <tspan font-style="italic">A</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">p</tspan></tspan>)→{<tspan font-style="italic">C</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">p</tspan></tspan>}</text>
 <rect x="300" y="144" width="238" height="28" rx="3" fill="#F0F6FB" stroke="#1B5886" stroke-width="0.95"/>
-<text x="419" y="162.5" font-size="16.6" text-anchor="middle" fill="#1B2A38">BLS Tag(<tspan font-style="italic">x</tspan>, pp, <tspan font-style="italic">d</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">p</tspan></tspan>, <tspan font-style="italic">C</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">p</tspan></tspan>)→{<tspan font-style="italic">τ</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">p</tspan></tspan>}</text>
+<text x="419" y="162.5" font-size="16.6" text-anchor="middle" fill="#1B2A38">BLS Tag(<tspan font-style="italic">x</tspan>, <tspan class="sf">pp</tspan>, <tspan font-style="italic">d</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">p</tspan></tspan>, <tspan font-style="italic">C</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">p</tspan></tspan>)→{<tspan font-style="italic">τ</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">p</tspan></tspan>}</text>
 <rect x="300" y="177" width="238" height="28" rx="3" fill="#F8FAFC" stroke="#3D5266" stroke-width="0.95"/>
-<text x="419" y="195.5" font-size="16.3" text-anchor="middle" fill="#1B2A38">Ed25519(sk<tspan baseline-shift="sub" font-size="72%">sig</tspan>, <tspan font-style="italic">M</tspan>(ℒ,…))→sig<tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">M</tspan></tspan></text>
+<text x="419" y="195.5" font-size="16.3" text-anchor="middle" fill="#1B2A38"><tspan class="sf">Sig.Sign</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">sk</tspan><tspan baseline-shift="sub" font-size="70%"><tspan class="sf">sig</tspan></tspan></tspan>(<tspan font-style="italic">M</tspan>)→<tspan class="sf">sig</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">M</tspan></tspan></text>
 
 <!-- Arrow BST -> Optional RS(10,8) -->
 <line x1="398" y1="212" x2="398" y2="234" stroke="#B45309" stroke-width="1.6" stroke-dasharray="3,2"/>
@@ -58,18 +69,18 @@
 <!-- Owner Private State & RS -->
 <rect x="20" y="242" width="258" height="58" rx="4" fill="#FFFFFF" stroke="#3D5266" stroke-width="1.0"/>
 <text x="149" y="263" font-size="17.2" font-weight="bold" text-anchor="middle" fill="#1B2A38">Owner Private State</text>
-<text x="149" y="287" font-size="16.4" text-anchor="middle" fill="#4B5D6E"><tspan font-style="italic">k</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">m</tspan></tspan>→<tspan font-style="italic">k</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">b</tspan></tspan>, <tspan font-style="italic">x</tspan>, sk<tspan baseline-shift="sub" font-size="72%">sig</tspan> &amp; base catalog</text>
+<text x="149" y="287" font-size="16.4" text-anchor="middle" fill="#4B5D6E"><tspan font-style="italic">k</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">m</tspan></tspan>→<tspan font-style="italic">k</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">b</tspan></tspan>, <tspan font-style="italic">x</tspan>, <tspan font-style="italic">sk</tspan><tspan baseline-shift="sub" font-size="72%"><tspan class="sf">sig</tspan></tspan> &amp; base catalog</text>
 
 <rect x="288" y="242" width="256" height="58" rx="4" fill="#FEF8EE" stroke="#B45309" stroke-width="1.1" stroke-dasharray="4,2.5"/>
 <text x="416" y="263" font-size="17.2" font-weight="bold" text-anchor="middle" fill="#B45309">Optional Budgeted RS(10,8)</text>
-<text x="416" y="287" font-size="16.3" text-anchor="middle" fill="#1B2A38">Budget <tspan font-style="italic">β</tspan> · P<tspan baseline-shift="sub" font-size="72%">1</tspan>,P<tspan baseline-shift="sub" font-size="72%">2</tspan> + <tspan font-style="italic">M</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">R</tspan></tspan>(<tspan font-style="italic">H</tspan><tspan baseline-shift="sub" font-size="72%">dig</tspan>(<tspan font-style="italic">M</tspan>))</text>
+<text x="416" y="287" font-size="16.3" text-anchor="middle" fill="#1B2A38">Budget <tspan font-style="italic">β</tspan> · 2 parity + (<tspan font-style="italic">M</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">R</tspan></tspan>, <tspan class="sf">sig</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">R</tspan></tspan>)</text>
 
 <!-- Arrow 1: Upload (x=552..648, 96px wide!) -->
 <line x1="552" y1="168" x2="639" y2="168" stroke="#3D5266" stroke-width="2.1"/>
 <polygon points="648,168 638.5,163.2 638.5,172.8" fill="#3D5266"/>
 <text x="600" y="156" font-size="17.0" font-weight="bold" text-anchor="middle" fill="#3D5266">① Upload</text>
-<text x="600" y="190" font-size="16.4" text-anchor="middle" fill="#1B2A38">{<tspan font-style="italic">C</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">p</tspan></tspan>},{<tspan font-style="italic">τ</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">p</tspan></tspan>}</text>
-<text x="600" y="211" font-size="16.3" text-anchor="middle" fill="#1B2A38">(<tspan font-style="italic">M</tspan>,sig<tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">M</tspan></tspan>)</text>
+<text x="600" y="190" font-size="16.4" text-anchor="middle" fill="#1B2A38">{<tspan font-style="italic">C</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">p</tspan></tspan>}, {<tspan font-style="italic">τ</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">p</tspan></tspan>}</text>
+<text x="600" y="211" font-size="16.3" text-anchor="middle" fill="#1B2A38">(<tspan font-style="italic">M</tspan>, <tspan class="sf">sig</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">M</tspan></tspan>)</text>
 <text x="600" y="232" font-size="16.3" text-anchor="middle" fill="#B45309">(+RS)</text>
 
 <!-- ================= CSP (x=648..1188, y=42..308) ================= -->
@@ -81,15 +92,16 @@
 
 <!-- Signed Manifest M -->
 <rect x="656" y="84" width="256" height="86" rx="4" fill="#FFFFFF" stroke="#3D5266" stroke-width="1.1"/>
-<text x="784" y="105" font-size="17.6" font-weight="bold" text-anchor="middle" fill="#1B2A38">Signed Manifest (<tspan font-style="italic">M</tspan>, sig<tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">M</tspan></tspan>)</text>
-<text x="784" y="129" font-size="16.6" text-anchor="middle" fill="#4B5D6E">Batch <tspan font-style="italic">b</tspan>, layout ℒ, pp, <tspan font-style="italic">H</tspan><tspan baseline-shift="sub" font-size="72%">dig</tspan>(<tspan font-style="italic">B</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">τ</tspan></tspan>)</text>
-<text x="784" y="154" font-size="16.6" text-anchor="middle" fill="#1B2A38"><tspan font-style="italic">d</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">p</tspan></tspan>=(<tspan font-style="italic">A</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">p</tspan></tspan>,|<tspan font-style="italic">C</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">p</tspan></tspan>|,<tspan font-style="italic">H</tspan><tspan baseline-shift="sub" font-size="72%">dig</tspan>(<tspan font-style="italic">C</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">p</tspan></tspan>))</text>
+<text x="784" y="105" font-size="17.6" font-weight="bold" text-anchor="middle" fill="#1B2A38">Signed Manifest (<tspan font-style="italic">M</tspan>, <tspan class="sf">sig</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">M</tspan></tspan>)</text>
+<text x="784" y="129" font-size="16.6" text-anchor="middle" fill="#4B5D6E">Batch <tspan font-style="italic">b</tspan>, layout &#x2004;&#x2004;, <tspan class="sf">pp</tspan>, <tspan font-style="italic">H</tspan><tspan baseline-shift="sub" font-size="72%">dig</tspan>(<tspan font-style="italic">B</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">τ</tspan></tspan>)</text>
+<use href="#calL" x="788.0" y="129" color="#4B5D6E"/>
+<text x="784" y="154" font-size="16.2" text-anchor="middle" fill="#1B2A38"><tspan font-style="italic">d</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">p</tspan></tspan>=(<tspan font-style="italic">A</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">p</tspan></tspan>, |<tspan font-style="italic">C</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">p</tspan></tspan>|, <tspan font-style="italic">H</tspan><tspan baseline-shift="sub" font-size="72%">dig</tspan>(<tspan font-style="italic">C</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">p</tspan></tspan>))</text>
 
 <!-- Audit Tags -->
 <rect x="922" y="84" width="258" height="86" rx="4" fill="#F0F6FB" stroke="#1B5886" stroke-width="1.1"/>
 <text x="1051" y="105" font-size="17.6" font-weight="bold" text-anchor="middle" fill="#1B5886">Audit Tags {<tspan font-style="italic">τ</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">p</tspan></tspan>} (48 B/pg)</text>
-<text x="1051" y="129" font-size="16.3" text-anchor="middle" fill="#4B5D6E">From ③: ctx′→<tspan font-style="italic">ν</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">p</tspan></tspan>; over <tspan font-style="italic">U</tspan>(<tspan font-style="italic">T</tspan>):</text>
-<text x="1051" y="154" font-size="16.6" font-weight="bold" text-anchor="middle" fill="#1B2A38"><tspan font-style="italic">σ</tspan>=Σ<tspan font-style="italic">ν</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">p</tspan></tspan><tspan font-style="italic">τ</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">p</tspan></tspan>, <tspan font-style="italic">μ</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">j</tspan></tspan>=Σ<tspan font-style="italic">ν</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">p</tspan></tspan><tspan font-style="italic">m</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">p,j</tspan></tspan> mod <tspan font-style="italic">q</tspan></text>
+<text x="1051" y="129" font-size="16.3" text-anchor="middle" fill="#4B5D6E">From ③: <tspan class="sf">ctx</tspan>′→<tspan font-style="italic">ν</tspan>′<tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">p</tspan></tspan>; over <tspan font-style="italic">U</tspan>(<tspan font-style="italic">T</tspan>):</text>
+<text x="1051" y="154" font-size="15.8" font-weight="bold" text-anchor="middle" fill="#1B2A38"><tspan font-style="italic">σ</tspan>=Σ<tspan font-style="italic">ν</tspan>′<tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">p</tspan></tspan><tspan font-style="italic">τ</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">p</tspan></tspan>, <tspan font-style="italic">μ</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">j</tspan></tspan>=Σ<tspan font-style="italic">ν</tspan>′<tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">p</tspan></tspan><tspan font-style="italic">m</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">p,j</tspan></tspan> mod <tspan font-style="italic">q</tspan></text>
 
 <!-- Ciphertext Pages -->
 <rect x="656" y="178" width="256" height="120" rx="4" fill="#FFFFFF" stroke="#3D5266" stroke-width="1.1"/>
@@ -133,22 +145,22 @@
 <rect x="1084" y="218" width="19" height="32" rx="2" fill="#FFFDF9" stroke="#94A3B8" stroke-width="0.95" stroke-dasharray="2.5,2"/>
 <text x="1093.5" y="240" font-size="16.6" text-anchor="middle" fill="#64748B">8</text>
 <rect x="1110" y="218" width="29" height="32" rx="2" fill="#F5CBA7" stroke="#B45309" stroke-width="1.0"/>
-<text x="1124.5" y="240" font-size="16.6" font-weight="bold" text-anchor="middle" fill="#1B2A38">P<tspan baseline-shift="sub" font-size="72%">1</tspan></text>
+<text x="1124.5" y="240" font-size="16.6" font-weight="bold" text-anchor="middle" fill="#1B2A38">9</text>
 <rect x="1143" y="218" width="29" height="32" rx="2" fill="#F5CBA7" stroke="#B45309" stroke-width="1.0"/>
-<text x="1157.5" y="240" font-size="16.6" font-weight="bold" text-anchor="middle" fill="#1B2A38">P<tspan baseline-shift="sub" font-size="72%">2</tspan></text>
-<text x="1051" y="280" font-size="16.6" text-anchor="middle" fill="#1B2A38">8 {<tspan font-style="italic">C</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">p</tspan></tspan>} refs · stores P<tspan baseline-shift="sub" font-size="72%">1</tspan>,P<tspan baseline-shift="sub" font-size="72%">2</tspan>, <tspan font-style="italic">M</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">R</tspan></tspan></text>
+<text x="1157.5" y="240" font-size="16.6" font-weight="bold" text-anchor="middle" fill="#1B2A38">10</text>
+<text x="1051" y="280" font-size="15.4" text-anchor="middle" fill="#1B2A38">8 {<tspan font-style="italic">C</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">p</tspan></tspan>} + 2 parity (9–10), (<tspan font-style="italic">M</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">R</tspan></tspan>, <tspan class="sf">sig</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">R</tspan></tspan>)</text>
 
 <!-- ================= MIDDLE CORRIDOR (y=308..466) ================= -->
 <!-- 2a: Owner -> Verifier -->
 <line x1="62" y1="308" x2="62" y2="456" stroke="#3D5266" stroke-width="1.8"/>
 <polygon points="62,466 57.5,456 66.5,456" fill="#3D5266"/>
 <text x="74" y="384" font-size="16.6" font-weight="bold" text-anchor="start" fill="#3D5266">②a Pins:</text>
-<text x="74" y="406" font-size="16.6" font-weight="bold" text-anchor="start" fill="#3D5266">pk<tspan baseline-shift="sub" font-size="72%">sig</tspan>, <tspan font-style="italic">H</tspan><tspan baseline-shift="sub" font-size="72%">dig</tspan>(<tspan font-style="italic">M</tspan>)</text>
+<text x="74" y="406" font-size="16.6" font-weight="bold" text-anchor="start" fill="#3D5266"><tspan font-style="italic">pk</tspan><tspan baseline-shift="sub" font-size="72%"><tspan class="sf">sig</tspan></tspan>, <tspan font-style="italic">H</tspan><tspan baseline-shift="sub" font-size="72%">dig</tspan>(<tspan font-style="italic">M</tspan>)</text>
 
 <!-- 2b: Owner -> Retriever -->
 <path d="M 218 308 L 218 346 L 642 346 L 642 456" fill="none" stroke="#3D5266" stroke-width="1.8"/>
 <polygon points="642,466 637.5,456 646.5,456" fill="#3D5266"/>
-<text x="430" y="332" font-size="16.6" font-weight="bold" text-anchor="middle" fill="#3D5266">②b Pins &amp; Key: pk<tspan baseline-shift="sub" font-size="72%">sig</tspan>, <tspan font-style="italic">H</tspan><tspan baseline-shift="sub" font-size="72%">dig</tspan>(<tspan font-style="italic">M</tspan>), <tspan font-style="italic">k</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">b</tspan></tspan></text>
+<text x="430" y="332" font-size="16.6" font-weight="bold" text-anchor="middle" fill="#3D5266">②b Pins &amp; Key: <tspan font-style="italic">pk</tspan><tspan baseline-shift="sub" font-size="72%"><tspan class="sf">sig</tspan></tspan>, <tspan font-style="italic">H</tspan><tspan baseline-shift="sub" font-size="72%">dig</tspan>(<tspan font-style="italic">M</tspan>), <tspan font-style="italic">k</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">b</tspan></tspan></text>
 
 <!-- 3: Verifier -> CSP (Challenge) -->
 <path d="M 288 466 L 288 390 L 686 390 L 686 318" fill="none" stroke="#FFFFFF" stroke-width="6.0"/>
@@ -160,7 +172,7 @@
 <path d="M 724 308 L 724 436 L 326 436 L 326 456" fill="none" stroke="#FFFFFF" stroke-width="6.0"/>
 <path d="M 724 308 L 724 436 L 326 436 L 326 456" fill="none" stroke="#1B5886" stroke-width="1.9"/>
 <polygon points="326,466 321.5,456 330.5,456" fill="#1B5886"/>
-<text x="478" y="424" font-size="16.8" font-weight="bold" text-anchor="middle" fill="#1B5886">④ Proof <tspan font-style="italic">π</tspan>=(<tspan font-style="italic">σ</tspan>, <tspan font-style="italic">μ</tspan>, ctx′) (4,310 B/batch)</text>
+<text x="478" y="424" font-size="16.8" text-anchor="middle" fill="#1B5886"><tspan font-weight="bold">④ Proof</tspan> <tspan font-style="italic">π</tspan>=(<tspan font-style="italic">σ</tspan>, <tspan font-style="italic" font-weight="bold">μ</tspan>, <tspan class="sf">ctx</tspan>′) <tspan font-weight="bold">(4,310 B/batch)</tspan></text>
 
 <!-- 5 & 6: Stage-1 -->
 <line x1="808" y1="466" x2="808" y2="318" stroke="#146B5A" stroke-width="1.8"/>
@@ -193,17 +205,18 @@
 <line x1="1088" y1="308" x2="1088" y2="456" stroke="#B45309" stroke-width="1.8" stroke-dasharray="4.5,2.5"/>
 <polygon points="1088,466 1083.5,456 1092.5,456" fill="#B45309"/>
 <text x="1097" y="416" font-size="16.6" font-weight="bold" text-anchor="start" fill="#B45309">⑩ Shards</text>
-<text x="1097" y="438" font-size="16.6" font-weight="bold" text-anchor="start" fill="#B45309">+ <tspan font-style="italic">M</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">R</tspan></tspan></text>
+<text x="1097" y="438" font-size="15.0" font-weight="bold" text-anchor="start" fill="#B45309">+ (<tspan font-style="italic">M</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">R</tspan></tspan>, <tspan class="sf">sig</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">R</tspan></tspan>)</text>
 
 <!-- ================= PUBLIC VERIFIER (x=12..588, y=466..742) ================= -->
 <rect x="12" y="466" width="576" height="276" rx="6" fill="#F0F6FB" stroke="#1B5886" stroke-width="1.6"/>
 <path d="M 12 472 Q 12 466 18 466 L 582 466 Q 588 466 588 472 L 588 500 L 12 500 Z" fill="#DCEBF7" stroke="#1B5886" stroke-width="1.1"/>
 <text x="24" y="489" font-size="19.5" font-weight="bold" fill="#1B5886">Public Verifier</text>
 <rect x="386" y="471" width="192" height="24" rx="11" fill="#FFFFFF" stroke="#1B5886" stroke-width="0.95"/>
-<text x="482" y="488.5" font-size="16.6" text-anchor="middle" fill="#1B5886" font-weight="bold">Keyless · PACA (Alg. 3)</text>
+<text x="482" y="488.5" font-size="16.6" text-anchor="middle" fill="#1B5886" font-weight="bold">Keyless · <tspan class="sf">PACA</tspan> (Alg. 3)</text>
 
 <rect x="22" y="508" width="556" height="34" rx="4" fill="#FFFFFF" stroke="#1B5886" stroke-width="0.95"/>
-<text x="300" y="531" font-size="16.3" text-anchor="middle" fill="#1B2A38">1. Fetch &amp; verify (<tspan font-style="italic">M</tspan>,sig<tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">M</tspan></tspan>)[②a] → ℒ,pp,{<tspan font-style="italic">d</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">p</tspan></tspan>} → <tspan font-style="italic">U</tspan>(<tspan font-style="italic">T</tspan>)=⋃<tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">i</tspan>∈<tspan font-style="italic">T</tspan></tspan><tspan font-style="italic">K</tspan>(<tspan font-style="italic">i</tspan>)</text>
+<text x="300" y="531" font-size="16.1" text-anchor="middle" fill="#1B2A38">1. Fetch &amp; verify (<tspan font-style="italic">M</tspan>, <tspan class="sf">sig</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">M</tspan></tspan>)[②a] → &#x2004;&#x2004;, <tspan class="sf">pp</tspan>, {<tspan font-style="italic">d</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">p</tspan></tspan>} → <tspan font-style="italic">U</tspan>(<tspan font-style="italic">T</tspan>)=⋃<tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">i</tspan>∈<tspan font-style="italic">T</tspan></tspan><tspan font-style="italic">K</tspan>(<tspan font-style="italic">i</tspan>)</text>
+<use href="#calL" transform="translate(318.6, 531) scale(0.97)" color="#1B2A38"/>
 
 <rect x="22" y="548" width="556" height="106" rx="4" fill="#FFFFFF" stroke="#1B5886" stroke-width="1.05"/>
 <text x="300" y="571" font-size="17.2" font-weight="bold" text-anchor="middle" fill="#1B5886">Public Recovery Closure <tspan font-style="italic">U</tspan>(<tspan font-style="italic">T</tspan>) (all dictionary pages)</text>
@@ -227,19 +240,20 @@
 <text x="242" y="646" font-size="16.6" font-weight="bold" text-anchor="middle" fill="#1B5886">Full dictionary coverage (BaseIDs encrypted)</text>
 
 <rect x="22" y="662" width="556" height="72" rx="4" fill="#FFFFFF" stroke="#1B5886" stroke-width="0.95"/>
-<text x="300" y="685" font-size="16.4" text-anchor="middle" fill="#1B2A38">2. Sample <tspan font-style="italic">η</tspan> → ctx → <tspan font-style="italic">ν</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">p</tspan></tspan>∈𝔽<tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">q</tspan></tspan><tspan baseline-shift="super" font-size="72%">*</tspan> → ③ → recv ④ <tspan font-style="italic">π</tspan>=(<tspan font-style="italic">σ</tspan>,<tspan font-style="italic">μ</tspan>,ctx′)</text>
+<text x="300" y="685" font-size="16.4" text-anchor="middle" fill="#1B2A38">2. Sample <tspan font-style="italic">η</tspan> → <tspan class="sf">ctx</tspan> → <tspan font-style="italic">ν</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">p</tspan></tspan>∈&#x2004;&#x2004;<tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">q</tspan></tspan><tspan baseline-shift="super" font-size="72%">*</tspan> → ③ → recv ④ <tspan font-style="italic">π</tspan>=(<tspan font-style="italic">σ</tspan>, <tspan font-style="italic" font-weight="bold">μ</tspan>, <tspan class="sf">ctx</tspan>′)</text>
+<use href="#bbF" transform="translate(275.5, 685) scale(0.985)" color="#1B2A38"/>
 <line x1="36" y1="698" x2="564" y2="698" stroke="#E2E8F0" stroke-width="1"/>
-<text x="300" y="721" font-size="16.3" font-weight="bold" text-anchor="middle" fill="#1B5886">3. ctx′=ctx &amp; <tspan font-style="italic">e</tspan>(<tspan font-style="italic">σ</tspan>,<tspan font-style="italic">g</tspan><tspan baseline-shift="sub" font-size="72%">2</tspan>) ≟ <tspan font-style="italic">e</tspan>(Σ<tspan font-style="italic">ν</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">p</tspan></tspan><tspan font-style="italic">H</tspan>(<tspan font-style="italic">W</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">p</tspan></tspan>)+Σ<tspan font-style="italic">μ</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">j</tspan></tspan><tspan font-style="italic">u</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">j</tspan></tspan>, <tspan font-style="italic">Y</tspan>) → ACCEPT/REJECT</text>
+<text x="300" y="721" font-size="16.1" font-weight="bold" text-anchor="middle" fill="#1B5886">3. <tspan class="sf">ctx</tspan>′=<tspan class="sf">ctx</tspan> &amp; <tspan font-style="italic">e</tspan>(<tspan font-style="italic">σ</tspan>, <tspan font-style="italic">g</tspan><tspan baseline-shift="sub" font-size="72%">2</tspan>) ≟ <tspan font-style="italic">e</tspan>(Σ<tspan font-style="italic">ν</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">p</tspan></tspan><tspan font-style="italic">H</tspan>(<tspan font-style="italic">W</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">p</tspan></tspan>)+Σ<tspan font-style="italic">μ</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">j</tspan></tspan><tspan font-style="italic">u</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">j</tspan></tspan>, <tspan font-style="italic">Y</tspan>) → ACCEPT/REJECT</text>
 
 <!-- ================= AUTHORIZED RETRIEVER (x=612..1188, y=466..742) ================= -->
 <rect x="612" y="466" width="576" height="276" rx="6" fill="#EEF7F4" stroke="#146B5A" stroke-width="1.6"/>
 <path d="M 612 472 Q 612 466 618 466 L 1182 466 Q 1188 466 1188 472 L 1188 500 L 612 500 Z" fill="#D6ECE5" stroke="#146B5A" stroke-width="1.1"/>
 <text x="624" y="489" font-size="19.5" font-weight="bold" fill="#146B5A">Authorized Retriever</text>
 <rect x="984" y="471" width="194" height="24" rx="11" fill="#FFFFFF" stroke="#146B5A" stroke-width="0.95"/>
-<text x="1081" y="488.5" font-size="16.6" text-anchor="middle" fill="#146B5A" font-weight="bold">Holds <tspan font-style="italic">k</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">b</tspan></tspan> · AER (Alg. 4)</text>
+<text x="1081" y="488.5" font-size="16.6" text-anchor="middle" fill="#146B5A" font-weight="bold">Holds <tspan font-style="italic">k</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">b</tspan></tspan> · <tspan class="sf">AER</tspan> (Alg. 4)</text>
 
 <rect x="622" y="508" width="556" height="34" rx="4" fill="#FFFFFF" stroke="#146B5A" stroke-width="0.95"/>
-<text x="900" y="531" font-size="16.3" text-anchor="middle" fill="#1B2A38">1. Verify (<tspan font-style="italic">M</tspan>,sig<tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">M</tspan></tspan>)[②b] → ⑤–⑥ <tspan font-style="italic">D</tspan><tspan baseline-shift="sub" font-size="72%">0</tspan>(S,Ref) → VerifiedOpen(<tspan font-style="italic">k</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">b</tspan></tspan>) → BaseIDs</text>
+<text x="900" y="531" font-size="16.3" text-anchor="middle" fill="#1B2A38">1. Verify (<tspan font-style="italic">M</tspan>, <tspan class="sf">sig</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">M</tspan></tspan>)[②b] → ⑤–⑥ <tspan font-style="italic">D</tspan><tspan baseline-shift="sub" font-size="72%">0</tspan>(<tspan font-style="italic">T</tspan>) → VerifiedOpen(<tspan font-style="italic">p</tspan>) → BaseIDs</text>
 
 <rect x="622" y="548" width="556" height="106" rx="4" fill="#FFFFFF" stroke="#146B5A" stroke-width="1.05"/>
 <text x="900" y="571" font-size="17.2" font-weight="bold" text-anchor="middle" fill="#146B5A">Exact Dependency Set <tspan font-style="italic">D</tspan>(<tspan font-style="italic">T</tspan>) ⊆ <tspan font-style="italic">U</tspan>(<tspan font-style="italic">T</tspan>) (after BaseID check)</text>
@@ -263,15 +277,15 @@
 <text x="842" y="646" font-size="16.6" font-weight="bold" text-anchor="middle" fill="#146B5A">Only BaseID-referenced dictionary pages</text>
 
 <rect x="622" y="662" width="292" height="72" rx="4" fill="#FFFFFF" stroke="#146B5A" stroke-width="1.0"/>
-<text x="768" y="687" font-size="17.0" font-weight="bold" text-anchor="middle" fill="#146B5A">2. Stage 2: ⑦–⑧ Fetch <tspan font-style="italic">D</tspan>(<tspan font-style="italic">T</tspan>)\<tspan font-style="italic">D</tspan><tspan baseline-shift="sub" font-size="72%">0</tspan>(<tspan font-style="italic">T</tspan>)</text>
-<text x="768" y="716" font-size="16.3" text-anchor="middle" fill="#1B2A38">VerifiedOpen(<tspan font-style="italic">k</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">b</tspan></tspan>)→Decode {<tspan font-style="italic">r̂</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">i</tspan></tspan>}<tspan baseline-shift="sub" font-size="70%"><tspan font-style="italic">i</tspan>∈<tspan font-style="italic">T</tspan></tspan> or ⊥</text>
+<text x="768" y="687" font-size="17.0" font-weight="bold" text-anchor="middle" fill="#146B5A">2. Stage 2: ⑦–⑧ Fetch <tspan font-style="italic">D</tspan>(<tspan font-style="italic">T</tspan>) \ <tspan font-style="italic">D</tspan><tspan baseline-shift="sub" font-size="72%">0</tspan>(<tspan font-style="italic">T</tspan>)</text>
+<text x="768" y="716" font-size="16.3" text-anchor="middle" fill="#1B2A38">VerifiedOpen(<tspan font-style="italic">p</tspan>) → Decode {<tspan font-style="italic">r̂</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">i</tspan></tspan>}<tspan baseline-shift="sub" font-size="70%"><tspan font-style="italic">i</tspan>∈<tspan font-style="italic">T</tspan></tspan> or ⊥</text>
 
 <line x1="914" y1="698" x2="924" y2="698" stroke="#B45309" stroke-width="1.8" stroke-dasharray="2.5,1.5"/>
 <polygon points="931,698 923.5,694.2 923.5,701.8" fill="#B45309"/>
 
 <rect x="931" y="662" width="247" height="72" rx="4" fill="#FEF8EE" stroke="#B45309" stroke-width="1.1" stroke-dasharray="4,2.5"/>
 <text x="1054.5" y="683" font-size="17.0" font-weight="bold" text-anchor="middle" fill="#B45309">Stage-1/2 miss or fail?</text>
-<text x="1054.5" y="703" font-size="16.3" text-anchor="middle" fill="#1B2A38">⑨–⑩ RS(10,8) via <tspan font-style="italic">M</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">R</tspan></tspan> (8 slots)</text>
-<text x="1054.5" y="723" font-size="16.3" text-anchor="middle" fill="#1B2A38">→ re-verify <tspan font-style="italic">H</tspan><tspan baseline-shift="sub" font-size="72%">dig</tspan> &amp; AEAD(<tspan font-style="italic">k</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">b</tspan></tspan>)</text>
+<text x="1054.5" y="703" font-size="16.0" text-anchor="middle" fill="#1B2A38">⑨–⑩ RS(10,8) via (<tspan font-style="italic">M</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">R</tspan></tspan>, <tspan class="sf">sig</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">R</tspan></tspan>)</text>
+<text x="1054.5" y="723" font-size="16.3" text-anchor="middle" fill="#1B2A38">→ re-verify <tspan font-style="italic">H</tspan><tspan baseline-shift="sub" font-size="72%">dig</tspan> &amp; <tspan class="sf">Dec</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">k</tspan><tspan baseline-shift="sub" font-size="70%"><tspan font-style="italic">b</tspan></tspan></tspan></text>
 
 </g></svg>

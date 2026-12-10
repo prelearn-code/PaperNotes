@@ -149,17 +149,18 @@ so decoding $\widehat r_i$ against canonical record $r_i$ succeeds if and only i
 \begin{table}[tb]\centering\footnotesize
 \caption{NOTATION FOR ARC-AUDIT}\label{tab:notation}
 \setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{0.94}
-\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{.67\columnwidth}@{}}\toprule
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{.62\columnwidth}@{}}\toprule
 Symbol & Meaning\\\midrule
 $b$, $\mathcal B_T$, $b_T$ & Batch identity; target batch set and count $|\mathcal B_T|$\\
 $F,F_p,C_p$ & Logical container, plaintext slice, ciphertext page\\
 $P_0,s,q$ & Slice cap (4,068 B), sectors (133), group order\\
 $k_b,N_p,A_p$ & Batch encryption key, nonce, associated data\\
 $\mathcal L,\Phi_{\mathcal L}$ & Authenticated public layout and bit-span map\\
-$M,M_R,\mathsf{sig}_M,\mathsf{sig}_R$ & Batch/sidecar manifests and Ed25519 signatures\\
+$M,M_R,\mathsf{sig}_M,\mathsf{sig}_R,\mathsf{pin}_b$ & Batch/sidecar manifests, Ed25519 sigs, trust pin\\
 $\ell(p),\tau_p,H_{\mathrm{dig}}$ & Valid length, BLS tag, SHA-256 commitment hash\\
+$\mathsf{pp},d_p,W_p$ & Public BLS parameters, page descriptor, tag domain\\
 $\mathcal D(i),K(i)$ & Exact dependencies and public sufficient closure\\
-$D(T),U(T)$ & Exact dependency union and audit closure union\\
+$D_0(T),D(T),U(T)$ & Stage-1 base pages, exact union, audit closure union\\
 $\pi=(\sigma,\boldsymbol\mu,\mathsf{ctx}')$ & Aggregate audit response (BLS tag $\sigma$, scalars $\boldsymbol\mu$)\\
 $\rho,\alpha,\beta,B_{\mathrm{side},b}$ & Dep.\ cap, erasure rate, budget fraction, sidecar bytes\\
 $S(p),S_{\mathrm{zero}}(p)$ & RS$(10,8)$ stripe slots and virtual zero slots of $p$\\\bottomrule
@@ -221,7 +222,7 @@ For each batch, \textsf{BST} (Algorithm~\ref{alg:seal}) derives a batch key via 
 \begin{equation}\label{eq:cipher}
 C_p=N_p\,\|\,\mathsf{Enc}_{k_b}(N_p,F_p,A_p),
 \end{equation}
-where the 12-byte page-index nonce $N_p$ and 16-byte tag yield $\ell(p)=|F_p|+28\leq4{,}096$ B (virtual zero padding adds no stored bytes), giving $N=\lceil B_F/P_0\rceil$ pages and $B_{\mathrm{cipher}}=B_F+28N$ bytes for $B_F=|F|>0$. Using $H_{\mathrm{dig}}=\mathsf{SHA256}$, Ed25519 signatures, batch metadata $\mathsf{meta}=(\mathrm{proto},\mathrm{dom},\mathrm{codec})$, and BLS12-381 ($\mathbb G_1,\mathbb G_2$ of prime order $q$, generator $g_2$, $s=133$ 31-byte sectors, and domain-separated hash-to-curve $H_{\mathbb G_1}$, abbreviated $H(W_p)$ on descriptors), \textsf{BST} binds each descriptor $d_p$ and parameter fingerprint $\mathsf{fp}(\mathsf{pp})$ into $\tau_p$ and commits to $\{d_p\}$, $\mathcal L$, $\mathsf{pp}$, and $H_{\mathrm{dig}}(B_\tau)$ in $M$, provisioning $\mathsf{pin}_b=(pk_{\mathrm{sig},b},H_{\mathrm{dig}}(M))$ to clients while retaining private keys and the optional batch base catalog $\mathrm{state}_b$ locally.
+where the 12-byte page-index nonce $N_p$ and 16-byte tag yield $\ell(p)=|C_p|=|F_p|+28\leq4{,}096$ B (virtual zero padding adds no stored bytes), giving $N=\lceil B_F/P_0\rceil$ pages and $B_{\mathrm{cipher}}=B_F+28N$ bytes for $B_F=|F|>0$. Using $H_{\mathrm{dig}}=\mathsf{SHA256}$, Ed25519 signatures, batch metadata $\mathsf{meta}=(\mathrm{proto},\mathrm{dom},\mathrm{codec})$, and BLS12-381 ($\mathbb G_1,\mathbb G_2$ of prime order $q$, generator $g_2$, $s=133$ 31-byte sectors, and domain-separated hash-to-curve $H_{\mathbb G_1}$, abbreviated $H(W_p)$ on descriptors), \textsf{BST} binds each descriptor $d_p$ and parameter fingerprint $\mathsf{fp}(\mathsf{pp})$ into $\tau_p$ and commits to $\{d_p\}$, $\mathcal L$, $\mathsf{pp}$, and $H_{\mathrm{dig}}(B_\tau)$ in $M$, provisioning $\mathsf{pin}_b=(pk_{\mathrm{sig},b},H_{\mathrm{dig}}(M))$ to clients while retaining private keys and the optional batch base catalog $\mathrm{state}_b$ locally.
 
 \emph{Storage accounting.}
 Without a protection sidecar, sealed cloud storage is
