@@ -72,7 +72,7 @@
 <text x="600" y="213" font-size="16.6" text-anchor="middle" fill="#1B2A38"><tspan font-style="italic">M</tspan> <tspan fill="#B45309">(+RS)</tspan></text>
 
 <!-- ================= CSP (x=648..1188, y=42..308) ================= -->
-<rect x="648" y="42" width="540" height="266" rx="6" fill="#FAF9F6" stroke="#7C6F64" stroke-width="1.6" stroke-dasharray="6,3"/>
+<rect x="648" y="42" width="540" height="266" rx="6" fill="#FAF9F6" stroke="#7C6F64" stroke-width="1.6"/>
 <path d="M 648 48 Q 648 42 654 42 L 1182 42 Q 1188 42 1188 48 L 1188 76 L 648 76 Z" fill="#ECE8E1" stroke="#7C6F64" stroke-width="1.1"/>
 <text x="660" y="65" font-size="19.5" font-weight="bold" fill="#1B2A38">Cloud Service Provider (CSP)</text>
 <rect x="954" y="47" width="224" height="24" rx="11" fill="#FFFFFF" stroke="#7C6F64" stroke-width="0.95"/>
@@ -147,7 +147,7 @@
 <!-- 2b: Owner -> Retriever -->
 <path d="M 218 308 L 218 346 L 642 346 L 642 456" fill="none" stroke="#3D5266" stroke-width="1.8"/>
 <polygon points="642,466 637.5,456 646.5,456" fill="#3D5266"/>
-<text x="444" y="332" font-size="16.6" font-weight="bold" text-anchor="middle" fill="#3D5266">②b Pins &amp; Key: pk<tspan baseline-shift="sub" font-size="72%">sig</tspan>, <tspan font-style="italic">H</tspan><tspan baseline-shift="sub" font-size="72%">dig</tspan>(<tspan font-style="italic">M</tspan>), <tspan font-style="italic">k</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">b</tspan></tspan> <tspan fill="#B45309">(opt. pk<tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">R</tspan></tspan>, <tspan font-style="italic">H</tspan><tspan baseline-shift="sub" font-size="72%">dig</tspan>(<tspan font-style="italic">M</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">R</tspan></tspan>))</tspan></text>
+<text x="430" y="332" font-size="16.6" font-weight="bold" text-anchor="middle" fill="#3D5266">②b Pins &amp; Key: pk<tspan baseline-shift="sub" font-size="72%">sig</tspan>, <tspan font-style="italic">H</tspan><tspan baseline-shift="sub" font-size="72%">dig</tspan>(<tspan font-style="italic">M</tspan>), <tspan font-style="italic">k</tspan><tspan baseline-shift="sub" font-size="72%"><tspan font-style="italic">b</tspan></tspan></text>
 
 <!-- 3: Verifier -> CSP (Challenge) -->
 <path d="M 288 466 L 288 390 L 686 390 L 686 318" fill="none" stroke="#FFFFFF" stroke-width="6.0"/>
