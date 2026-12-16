@@ -149,20 +149,21 @@ so decoding $\widehat r_i$ against canonical record $r_i$ succeeds if and only i
 \begin{table}[tb]\centering\footnotesize
 \caption{NOTATION FOR ARC-AUDIT}\label{tab:notation}
 \setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{0.94}
-\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{.62\columnwidth}@{}}\toprule
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{.66\columnwidth}@{}}\toprule
 Symbol & Meaning\\\midrule
 $b$, $\mathcal B_T$, $b_T$ & Batch identity; target batch set and count $|\mathcal B_T|$\\
 $F,F_p,C_p$ & Logical container, plaintext slice, ciphertext page\\
 $P_0,s,q$ & Slice cap (4,068 B), sectors (133), group order\\
 $k_b,N_p,A_p$ & Batch encryption key, nonce, associated data\\
 $\mathcal L,\Phi_{\mathcal L}$ & Authenticated public layout and bit-span map\\
-$M,M_R,\mathsf{sig}_M,\mathsf{sig}_R,\mathsf{pin}_b$ & Batch/sidecar manifests, Ed25519 sigs, trust pin\\
+$M,M_R,\mathsf{sig}_M,\mathsf{sig}_R$ & Batch/sidecar manifests and Ed25519 signatures\\
+$\mathsf{pin}_b,\mathsf{pin}_R$ & Client trust pins for batch and RS sidecar\\
 $\ell(p),\tau_p,H_{\mathrm{dig}}$ & Valid length, BLS tag, SHA-256 commitment hash\\
-$\mathsf{pp},d_p,W_p$ & Public BLS parameters, page descriptor, tag domain\\
+$\mathsf{pp},d_p,W_p$ & Public BLS params, page descriptor, tag domain\\
 $\mathcal D(i),K(i)$ & Exact dependencies and public sufficient closure\\
-$D_0(T),D(T),U(T)$ & Stage-1 base pages, exact union, audit closure union\\
+$D_0(T),D(T),U(T)$ & Stage-1 base, exact, and audit closure unions\\
 $\pi=(\sigma,\boldsymbol\mu,\mathsf{ctx}')$ & Aggregate audit response (BLS tag $\sigma$, scalars $\boldsymbol\mu$)\\
-$\rho,\alpha,\beta,B_{\mathrm{side},b}$ & Dep.\ cap, erasure rate, budget fraction, sidecar bytes\\
+$\rho,\alpha,\beta,B_{\mathrm{side},b}$ & Dep.\ cap, erasure rate, budget, sidecar bytes\\
 $S(p),S_{\mathrm{zero}}(p)$ & RS$(10,8)$ stripe slots and virtual zero slots of $p$\\\bottomrule
 \end{tabular}\end{table}
 
@@ -180,10 +181,10 @@ C(G)={}&C_{\mathrm{hdr}}(G,k)+\lceil M_gk/8\rceil+\lceil nb_g/8\rceil\\
 where $C_{\mathrm{hdr}}(G,k)=11+2|G|+2k$ bytes encodes the mode, field IDs, and base-bit positions, headerless payload cost is $C_{\mathrm{pay}}(G)=C(G)-C_{\mathrm{hdr}}(G,k)$, and a RAW fallback costs $C_{\mathrm{hdr}}(G,0)+\lceil nL_g/8\rceil$. The container cost is $C_0+\sum_G C(G)$, where $C_0$ covers fixed schema, constants, time/label streams, and the global header.
 
 \emph{Within-group configuration.}
-$\operatorname{Config}(X,G)$ stably sorts the bits of $G$ by increasing empirical binary entropy (preserving field-concatenation order on ties) and scans prefixes $k=0,\ldots,L_g$ until $M_g=n$. A prefix is feasible under dependency cap $\rho\in(0,1]$ if $R_{\mathrm{dep}}=\max_v n_v/n\leq\rho$, where $n_v$ counts records sharing base $v$. The configurator chooses the lowest-cost feasible prefix (breaking ties by smaller $k$, or minimizing $R_{\mathrm{dep}}$ if none is feasible) and falls back to RAW whenever RAW cost is no larger.
+For batch $X\in\mathcal R^n$, $\operatorname{Config}(X,G;\rho)$ stably sorts the bits of $G$ by increasing empirical binary entropy (preserving field order on ties) and scans prefixes $k=0,\ldots,L_g$ until $M_g=n$. A prefix is feasible under cap $\rho\in(0,1]$ if $R_{\mathrm{dep}}=\max_v n_v/n\leq\rho$, where $n_v$ counts records sharing base $v$. It returns the lowest-cost feasible $c_G$ (breaking ties by smaller $k$, or minimizing $R_{\mathrm{dep}}$ if infeasible) with costs $C(G;c_G)$ and $C_{\mathrm{pay}}(G;c_G)$, falling back to RAW if no larger.
 
 \emph{Sample-ranked, full-data-confirmed grouping.}
-Over the nonconstant fields $\mathcal F_{\mathrm{nc}}(\Sigma)$, \textsf{CCG} (Algorithm~\ref{alg:grouping}) ranks candidate merges ($G_a\mathbin{\|}G_b$, ordered concatenation) on a fixed sample $X_I$ (indexed by $I$) via sampled byte gain $\widehat\Delta(G_a,G_b)=C_m(G_a)+C_m(G_b)-C_m(G_a\mathbin{\|}G_b)$ to avoid full-data scans of low-yield pairs, yet confirms every accepted merge against exact full-input serialized gain ($\Delta_{\mathrm{full}}>0$) and headerless payload gain ($\Delta_P>0$). In implementation, versioned pair tracking in $J$ and bounded priority deferrals ($d_{\max}=8$) prevent stalling under refreshed sample gains. Because each accepted merge strictly reduces both $C$ and $C_{\mathrm{pay}}$ and decreases $|\mathcal G|$ by one, \textsf{CCG} terminates in at most $g_0-1$ merges from $g_0=|\mathcal F_{\mathrm{nc}}(\Sigma)|$ singletons. Final cloud storage (Eq.~\eqref{eq:cloud-cost}) additionally accounts for AEAD framing, tags, and the manifest.
+Over $\mathcal F_{\mathrm{nc}}(\Sigma)$, \textsf{CCG} (Algorithm~\ref{alg:grouping}) ranks merges ($G_u\mathbin{\|}G_v$, ordered concatenation) on sample $X_I$ ($I\subseteq[n]$, $m=|I|$) via Eq.~\eqref{eq:cost} sample gain $\widehat\Delta_I(G_u,G_v)=C_m(G_u)+C_m(G_v)-C_m(G_u\mathbin{\|}G_v)$ to skip low-yield full scans, confirming each accepted merge against exact full-data gain ($\Delta_{\mathrm{full}}>0$) and payload gain ($\Delta_P>0$). In implementation, versioned pair tracking in $\mathcal J$ and bounded deferrals ($d_{\max}=8$) prevent stalling under refreshed sample gains. Because each accepted merge strictly reduces both $C$ and $C_{\mathrm{pay}}$ and decreases $|\mathcal G|$ by one, \textsf{CCG} terminates in at most $g_0-1$ merges from $g_0=|\mathcal F_{\mathrm{nc}}(\Sigma)|$ singletons. Final cloud storage (Eq.~\eqref{eq:cloud-cost}) additionally accounts for AEAD framing, tags, and the manifest.
 
 \begin{algorithm}[t]
 \caption{Cost-Confirmed Grouping (\textsf{CCG}).}\label{alg:grouping}
@@ -191,24 +192,24 @@ Over the nonconstant fields $\mathcal F_{\mathrm{nc}}(\Sigma)$, \textsf{CCG} (Al
 \begin{algorithmic}[1]
 \Require $X\in\mathcal R^n$, schema $\Sigma$, sample $I\subseteq[n]$, cap $\rho$
 \Ensure Logical container $F$, authenticated public layout $\mathcal L$
-\State $\mathcal G\gets\{\{f\}:f\in\mathcal F_{\mathrm{nc}}(\Sigma)\}$, $J\gets\varnothing$
+\State $\mathcal G\gets\{\{f\}:f\in\mathcal F_{\mathrm{nc}}(\Sigma)\}$, $\mathcal J\gets\varnothing$
 \ForEach{$G\in\mathcal G$}
   \State $c_G\gets\operatorname{Config}(X,G;\rho)$
 \EndFor
-\State $Q\gets\bigl\{(G_a,G_b)\in\tbinom{\mathcal G}{2}:\widehat\Delta(G_a,G_b)>0\bigr\}$
+\State $Q\gets\bigl\{(G_u,G_v)\in\tbinom{\mathcal G}{2}:\widehat\Delta_I(G_u,G_v)>0\bigr\}$
 \While{$Q\neq\varnothing$}
-  \State $(G_a,G_b)\gets\operatorname{PopMax}_{\widehat\Delta}(Q)$
-  \If{$\{G_a,G_b\}\not\subseteq\mathcal G \lor (G_a,G_b)\in J$}
+  \State $(G_u,G_v)\gets\operatorname{PopMax}_{\widehat\Delta_I}(Q)$
+  \If{$\{G_u,G_v\}\not\subseteq\mathcal G \lor (G_u,G_v)\in\mathcal J$}
     \State \Continue
   \EndIf
-  \State $G_c\gets G_a\mathbin{\|}G_b$, $c_{G_c}\gets\operatorname{Config}(X,G_c;\rho)$
-  \State $\Delta_{\mathrm{full}}\gets C(G_a;c_{G_a})+C(G_b;c_{G_b})-C(G_c;c_{G_c})$
-  \State $\Delta_P\gets C_{\mathrm{pay}}(G_a;c_{G_a})+C_{\mathrm{pay}}(G_b;c_{G_b})-C_{\mathrm{pay}}(G_c;c_{G_c})$
+  \State $G_c\gets G_u\mathbin{\|}G_v$, $c_{G_c}\gets\operatorname{Config}(X,G_c;\rho)$
+  \State $\Delta_{\mathrm{full}}\gets C(G_u;c_{G_u})+C(G_v;c_{G_v})-C(G_c;c_{G_c})$
+  \State $\Delta_P\gets C_{\mathrm{pay}}(G_u;c_{G_u})+C_{\mathrm{pay}}(G_v;c_{G_v})-C_{\mathrm{pay}}(G_c;c_{G_c})$
   \If{$\Delta_{\mathrm{full}}>0 \land \Delta_P>0$}
-    \State $\mathcal G\gets(\mathcal G\setminus\{G_a,G_b\})\cup\{G_c\}$
-    \State $Q\gets Q\cup\bigl\{(G_c,G'):G'\in\mathcal G\setminus\{G_c\},\,\widehat\Delta(G_c,G')>0\bigr\}$
+    \State $\mathcal G\gets(\mathcal G\setminus\{G_u,G_v\})\cup\{G_c\}$
+    \State $Q\gets Q\cup\bigl\{(G_c,G'):G'\in\mathcal G\setminus\{G_c\},\,\widehat\Delta_I(G_c,G')>0\bigr\}$
   \Else
-    \State $J\gets J\cup\{(G_a,G_b)\}$
+    \State $\mathcal J\gets\mathcal J\cup\{(G_u,G_v)\}$
   \EndIf
 \EndWhile
 \State \Return $(F,\mathcal L)\gets\operatorname{Serialize}(X,\Sigma,\mathcal G,\{c_G\}_{G\in\mathcal G})$
@@ -222,7 +223,7 @@ For each batch, \textsf{BST} (Algorithm~\ref{alg:seal}) derives a batch key via 
 \begin{equation}\label{eq:cipher}
 C_p=N_p\,\|\,\mathsf{Enc}_{k_b}(N_p,F_p,A_p),
 \end{equation}
-where the 12-byte page-index nonce $N_p$ and 16-byte tag yield $\ell(p)=|C_p|=|F_p|+28\leq4{,}096$ B (virtual zero padding adds no stored bytes), giving $N=\lceil B_F/P_0\rceil$ pages and $B_{\mathrm{cipher}}=B_F+28N$ bytes for $B_F=|F|>0$. Using $H_{\mathrm{dig}}=\mathsf{SHA256}$, Ed25519 signatures, batch metadata $\mathsf{meta}=(\mathrm{proto},\mathrm{dom},\mathrm{codec})$, and BLS12-381 ($\mathbb G_1,\mathbb G_2$ of prime order $q$, generator $g_2$, $s=133$ 31-byte sectors, and domain-separated hash-to-curve $H_{\mathbb G_1}$, abbreviated $H(W_p)$ on descriptors), \textsf{BST} binds each descriptor $d_p$ and parameter fingerprint $\mathsf{fp}(\mathsf{pp})$ into $\tau_p$ and commits to $\{d_p\}$, $\mathcal L$, $\mathsf{pp}$, and $H_{\mathrm{dig}}(B_\tau)$ in $M$, provisioning $\mathsf{pin}_b=(pk_{\mathrm{sig},b},H_{\mathrm{dig}}(M))$ to clients while retaining private keys and the optional batch base catalog $\mathrm{state}_b$ locally.
+where the 12-byte page-index nonce $N_p$ and 16-byte tag yield $\ell(p)=|C_p|=|F_p|+28\leq4{,}096$ B (virtual zero padding adds no stored bytes), giving $N=\lceil B_F/P_0\rceil$ pages and $B_{\mathrm{cipher}}=B_F+28N$ bytes for $B_F=|F|>0$. Using $H_{\mathrm{dig}}=\mathsf{SHA256}$, Ed25519 signatures, batch metadata $\mathsf{meta}=(\mathrm{proto},\mathrm{dom},\mathrm{codec})$, and BLS12-381 ($\mathbb G_1,\mathbb G_2$ of prime order $q$, generator $g_2$, $s=133$ 31-byte sectors, and domain-separated hash-to-curve $H_{\mathbb G_1}$, abbreviated $H(W_p)$ on descriptors), \textsf{BST} binds each descriptor $d_p$ and parameter fingerprint $\mathsf{fp}(\mathsf{pp})$ into $\tau_p$ and commits to $\{d_p\}$, $\mathcal L$, $\mathsf{pp}$, and $H_{\mathrm{dig}}(B_\tau)$ in $M$, provisioning $\mathsf{pin}_b=(pk_{\mathrm{sig}},H_{\mathrm{dig}}(M))$ to clients while retaining private keys and the optional batch base catalog $\mathrm{state}_b$ locally.
 
 \emph{Storage accounting.}
 Without a protection sidecar, sealed cloud storage is
@@ -235,11 +236,11 @@ where $B_{\mathrm{cipher}}$ includes AEAD framing, $B_{\mathrm{tags}}=48N$, and 
 \caption{Batch Sealing and Tagging (\textsf{BST}).}\label{alg:seal}
 \footnotesize
 \begin{algorithmic}[1]
-\Require $F$, $\mathcal L$, $\mathsf{meta}$, $P_0{=}4{,}068$, $s{=}133$
-\Ensure $\{C_p\}_{p=0}^{N-1}$, $\{\tau_p\}_{p=0}^{N-1}$, $(M,\mathsf{sig}_M)$, $\mathsf{pin}_b$
-\State $b,k_m,\omega\xleftarrow{\$}\{0,1\}^{256}$;\enspace $x\xleftarrow{\$}\mathbb F_q^*$
+\Require $F$, $\mathcal L$, $k_m$, $\mathsf{meta}$, $P_0{=}4{,}068$, $s{=}133$
+\Ensure $\{C_p\}_{p=0}^{N-1}$, $\{\tau_p\}_{p=0}^{N-1}$, $(M,\mathsf{sig}_M)$, $\mathsf{pin}_b$, $k_b$
+\State $b,\omega\xleftarrow{\$}\{0,1\}^{256}$;\enspace $x\xleftarrow{\$}\mathbb F_q^*$
 \State $k_b\gets\operatorname{HKDF\text{-}SHA256}(k_m,b,\texttt{ARC/ENC/v1})$
-\State $(sk_{\mathrm{sig}},pk_{\mathrm{sig}})\gets\operatorname{Sig.KeyGen}()$
+\State $(sk_{\mathrm{sig}},pk_{\mathrm{sig}})\gets\mathsf{Sig.KeyGen}()$
 \State $Y\gets xg_2$;\enspace $\{u_j\gets H_{\mathbb G_1}(\omega,j)\}_{j=1}^{s}$;\enspace $\mathsf{pp}\gets(Y,\omega,\{u_j\}_{j=1}^{s})$
 \State $N\gets\lceil |F|/P_0\rceil$
 \For{$p=0,\dots,N-1$}
@@ -250,8 +251,8 @@ where $B_{\mathrm{cipher}}$ includes AEAD framing, $B_{\mathrm{tags}}=48N$, and 
   \State $\tau_p\gets x\bigl(H(W_p)+\sum_{j=1}^{s}m_{p,j}u_j\bigr)\in\mathbb G_1$
 \EndFor
 \State $B_\tau\gets\tau_0\|\cdots\|\tau_{N-1}$;\enspace $M\gets(b,\mathcal L,\{d_p\}_{p=0}^{N-1},\mathsf{pp},H_{\mathrm{dig}}(B_\tau))$
-\State $\mathsf{sig}_M\gets\operatorname{Sig.Sign}_{sk_{\mathrm{sig}}}(M)$;\enspace $\mathsf{pin}_b\gets(pk_{\mathrm{sig}},H_{\mathrm{dig}}(M))$
-\State \Return $(\{C_p\}_{p=0}^{N-1},\{\tau_p\}_{p=0}^{N-1},M,\mathsf{sig}_M,\mathsf{pin}_b)$
+\State $\mathsf{sig}_M\gets\mathsf{Sig.Sign}_{sk_{\mathrm{sig}}}(M)$;\enspace $\mathsf{pin}_b\gets(pk_{\mathrm{sig}},H_{\mathrm{dig}}(M))$
+\State \Return $(\{C_p\}_{p=0}^{N-1},\{\tau_p\}_{p=0}^{N-1},(M,\mathsf{sig}_M),\mathsf{pin}_b,k_b)$
 \end{algorithmic}
 \end{algorithm}
 
@@ -273,7 +274,7 @@ B_N=\sum_{i\in T}\sum_{p\in K(i)}\ell(p).
 \begin{equation}\label{eq:tag}
 \tau_p=x\left(H(W_p)+\sum_{j=1}^{s}m_{p,j}u_j\right).
 \end{equation}
-In each challenged batch, after $\operatorname{Valid}(T_b,\mathsf{pp}_b)$ verifies target bounds and public-parameter subgroup/fingerprint validity, both parties expand nonzero weights $\nu_p\in\mathbb F_q^*$ from the challenge context $\mathsf{ctx}_b$ (binding policy and session ID $\mathrm{sid}$) via SHA-512. The CSP then aggregates over $p\in U$ as
+In each challenged batch, after $\operatorname{Valid}(T_b,\mathsf{pp}_b)$ verifies target bounds and public-parameter subgroup/fingerprint validity, both parties expand nonzero weights $\nu_p\in\mathbb F_q^*$ from the challenge context $\mathsf{ctx}_b$ (binding policy and session ID $\mathrm{sid}$) via SHA-512 ($\operatorname{Expand}_{\mathbb F_q^*}$). The CSP then aggregates over $p\in U$ as
 \begin{equation}\label{eq:aggregate}
 \sigma=\sum_{p\in U}\nu_p\tau_p,\qquad
 \mu_j=\sum_{p\in U}\nu_pm_{p,j}\pmod q,
@@ -292,17 +293,17 @@ e(\sigma,g_2)=e\left(\sum_{p\in U}\nu_pH(W_p)+\sum_j\mu_ju_j,Y\right).
 \State \textbf{if} $T=\varnothing$ \textbf{then} \Return \texttt{REJECT}
 \State $T=\bigsqcup_{b\in\mathcal B_T}T_b$
 \ForEach{$b\in\mathcal B_T$}
-  \State \textbf{if} $H_{\mathrm{dig}}(M_b)\neq h_{M,b} \lor \neg\operatorname{Sig.Verify}_{pk_{\mathrm{sig},b}}(M_b,\mathsf{sig}_{M_b})$ \textbf{then} \Return \texttt{REJECT}
+  \State \textbf{if} $H_{\mathrm{dig}}(M_b)\neq h_{M,b} \lor \neg\mathsf{Sig.Verify}_{pk_{\mathrm{sig},b}}(M_b,\mathsf{sig}_{M_b})$ \textbf{then} \Return \texttt{REJECT}
   \State $(b,\mathcal L_b,\{d_p\},\mathsf{pp}_b,\cdot)\gets M_b$;\enspace $(Y_b,\omega_b,\{u_j\}_{j=1}^{s})\gets\mathsf{pp}_b$
   \State \textbf{if} $\neg\operatorname{Valid}(T_b,\mathsf{pp}_b)$ \textbf{then} \Return \texttt{REJECT}
   \State $U_b\gets\bigcup_{i\in T_b}K_{\mathcal L_b}(i)$;\enspace $\eta_b\xleftarrow{\$}\{0,1\}^{256}$
   \State $\mathsf{ctx}_b\gets H_{\mathrm{dig}}(h_{M,b}\|\mathsf{fp}(\mathsf{pp}_b)\|T_b\|U_b\|\mathrm{policy}\|\mathrm{sid}\|\eta_b)$
   \State $\{\nu_p\gets\operatorname{Expand}_{\mathbb F_q^*}(\mathsf{ctx}_b,p)\}_{p\in U_b}$
-  \State $\mathsf{chal}_b\gets(b,T_b,U_b,\eta_b)$ \Comment{$\textsf{Verifier}\!\to\!\textsf{CSP}$}
+  \State $\mathsf{chal}_b\gets(b,T_b,U_b,\eta_b)$
   \State $\mathsf{ctx}'_b\gets H_{\mathrm{dig}}(H_{\mathrm{dig}}(M_b)\|\mathsf{fp}(\mathsf{pp}_b)\|T_b\|U_b\|\mathrm{policy}\|\mathrm{sid}\|\eta_b)$
-  \State $\{\nu'_p\gets\operatorname{Expand}_{\mathbb F_q^*}(\mathsf{ctx}'_b,p)\}_{p\in U_b}$ \Comment{\textsf{CSP}}
-  \State $\sigma_b\gets\sum_{p\in U_b}\nu'_p\tau_p$;\enspace $\boldsymbol\mu_b\gets\bigl(\sum_{p\in U_b}\nu'_pm_{p,j}\bmod q\bigr)_{j=1}^{s}$
-  \State $\pi_b\gets(\sigma_b,\boldsymbol\mu_b,\mathsf{ctx}'_b)$ \Comment{$\textsf{CSP}\!\to\!\textsf{Verifier}$}
+  \State $\{\nu'_p\gets\operatorname{Expand}_{\mathbb F_q^*}(\mathsf{ctx}'_b,p)\}_{p\in U_b}$
+  \State $\sigma_b\gets\sum_{p\in U_b}\nu'_p\tau_p$;\enspace $\{\mu_{b,j}\gets\sum_{p\in U_b}\nu'_pm_{p,j}\bmod q\}_{j=1}^{s}$
+  \State $\boldsymbol\mu_b\gets(\mu_{b,j})_{j=1}^{s}$;\enspace $\pi_b\gets(\sigma_b,\boldsymbol\mu_b,\mathsf{ctx}'_b)$
   \State \textbf{if} $\mathsf{ctx}'_b\neq\mathsf{ctx}_b \lor \sigma_b\notin\mathbb G_1 \lor \exists j:\mu_{b,j}\notin[0,q)$ \textbf{then} \Return \texttt{REJECT}
   \State $\{W_p\gets(d_p,\mathsf{fp}(\mathsf{pp}_b))\}_{p\in U_b}$
   \State \textbf{if} $e(\sigma_b,g_2)\neq e\bigl(\sum_{p\in U_b}\nu_p H(W_p)+\sum_{j=1}^{s}\mu_{b,j}u_j,\,Y_b\bigr)$ \textbf{then} \Return \texttt{REJECT}
@@ -319,7 +320,7 @@ Each serialized aggregate proof consists of a 6-byte framing header, a 48-byte $
 \textsf{AER} (Algorithm~\ref{alg:recovery}; Exact in Section~\ref{sec:eval}) executes per batch by authenticating and decrypting structural and reference pages $D_0(T)$ in Stage~1 to parse BaseIDs $\mathrm{ID}_{i,g}$ and resolve each record's referenced dictionary-row bit interval $L_{g,\mathrm{ID}_{i,g}}$ into exact dependencies $D(T)$, then fetching only uncached remaining pages in Stage~2 via $\operatorname{VerifiedOpen}(p)$ (caching verified pages in $\mathcal C$ for intra-request reuse). The Conservative baseline replaces $D_0(T)$ with $U(T)$ in Stage~1 under identical verification and decoding rules.
 
 \emph{Budgeted RS$(10,8)$ ciphertext protection.}
-A systematic RS$(10,8)$ sidecar over $\mathbb F_{256}$ (generator $G\in\mathbb F_{256}^{10\times 8}$, decoder $\operatorname{RS}_{10,8}^{-1}$) protects a page subset $\mathcal P_{\mathrm{prot}}$ by grouping eight ciphertext pages per stripe into ten slots $S(p)$ and storing two 4,096-byte parity shards (leaving original ciphertexts intact, virtually zero-padding short pages to 4,096 B, and declaring virtual zero slots $S_{\mathrm{zero}}(p)$ for partial stripes). Parity covers complete ciphertexts including nonces and AEAD tags, and a signed sidecar $(M_R,\mathsf{sig}_R)$ commits to the parent manifest digest $h_M^{(R)}$, $\mathcal P_{\mathrm{prot}}$, stripe slots $\{S(p),S_{\mathrm{zero}}(p)\}$, and slot digests $\{h_q\}$. For shorthand in Section~\ref{sec:security}, $\operatorname{Open}_{k_b,N_p,A_p}(C'_p)$ denotes the length, digest, nonce-equality, and AEAD decryption ($\mathsf{Dec}_{k_b}$) tail of $\operatorname{VerifiedOpen}(p)$.
+A systematic RS$(10,8)$ sidecar over $\mathbb F_{256}$ (generator $G\in\mathbb F_{256}^{10\times 8}$, decoder $\operatorname{RS}_{10,8}^{-1}$) protects a page subset $\mathcal P_{\mathrm{prot}}$ by grouping eight ciphertext pages per stripe into ten slots $S(p)$ and storing two 4,096-byte parity shards (leaving original ciphertexts intact, virtually zero-padding short pages to 4,096 B, and declaring virtual zero slots $S_{\mathrm{zero}}(p)$ for partial stripes). Parity covers complete ciphertexts including nonces and AEAD tags, and a signed sidecar $(M_R,\mathsf{sig}_R)$ pinned by $\mathsf{pin}_R=(pk_R,h_R)$ commits to the parent manifest digest $h_M^{(R)}$, $\mathcal P_{\mathrm{prot}}$, stripe slots $\{S(p),S_{\mathrm{zero}}(p)\}_{p\in\mathcal P_{\mathrm{prot}}}$, and slot digests $\{h_q\}$. For shorthand in Section~\ref{sec:security}, $\operatorname{Open}_{k_b,N_p,A_p}(C'_p)$ denotes the length, digest, nonce-equality, and AEAD decryption ($\mathsf{Dec}_{k_b}$) tail of $\operatorname{VerifiedOpen}(p)$.
 
 Given a per-batch budget fraction $\beta$, protection policies (Dictionary, Uniform, Freq-Dict) rank pages into a common admitted stripe count $s_R$ satisfying
 \begin{equation}\label{eq:budget}
@@ -331,29 +332,29 @@ where $|M_R|$ is the serialized sidecar manifest size and 128 B covers its signa
 \caption{Authenticated Exact Recovery (\textsf{AER}).}\label{alg:recovery}
 \footnotesize
 \begin{algorithmic}[1]
-\Require \raggedright $T$, $k_b$, $(M_b,\mathsf{sig}_{M_b})$, $\mathsf{pin}_b=(pk_{\mathrm{sig},b},h_{M,b})$, optional $(M_R,\mathsf{sig}_R,\mathsf{pin}_R=(pk_R,h_R))$
+\Require \raggedright $T$, $k_b$, $(M,\mathsf{sig}_M)$, $\mathsf{pin}_b=(pk_{\mathrm{sig}},h_M)$, optional $(M_R,\mathsf{sig}_R,\mathsf{pin}_R=(pk_R,h_R))$
 \Ensure $\{\widehat r_i\}_{i\in T}$ or $\bot$
-\State \textbf{if} $T=\varnothing \lor H_{\mathrm{dig}}(M_b)\neq h_{M,b} \lor \neg\operatorname{Sig.Verify}_{pk_{\mathrm{sig},b}}(M_b,\mathsf{sig}_{M_b})$ \textbf{then} \Return $\bot$
-\State $(b,\mathcal L_b,\{d_p\},\cdot,\cdot)\gets M_b$;\enspace $\mathcal C\gets\varnothing$
+\State \textbf{if} $T=\varnothing \lor H_{\mathrm{dig}}(M)\neq h_M \lor \neg\mathsf{Sig.Verify}_{pk_{\mathrm{sig}}}(M,\mathsf{sig}_M)$ \textbf{then} \Return $\bot$
+\State $(b,\mathcal L,\{d_p\},\cdot,\cdot)\gets M$;\enspace $\mathcal C\gets\varnothing$
 \If{$M_R\neq\bot$}
-  \State \textbf{if} $H_{\mathrm{dig}}(M_R)\neq h_R \lor \neg\operatorname{Sig.Verify}_{pk_R}(M_R,\mathsf{sig}_R)$ \textbf{then} \Return $\bot$
-  \State $(h_M^{(R)},\mathcal P_{\mathrm{prot}},\{S(p),S_{\mathrm{zero}}(p),h_q\})\gets M_R$
-  \State \textbf{if} $h_M^{(R)}\neq h_{M,b}$ \textbf{then} \Return $\bot$
+  \State \textbf{if} $H_{\mathrm{dig}}(M_R)\neq h_R \lor \neg\mathsf{Sig.Verify}_{pk_R}(M_R,\mathsf{sig}_R)$ \textbf{then} \Return $\bot$
+  \State $(h_M^{(R)},\mathcal P_{\mathrm{prot}},\{S(p),S_{\mathrm{zero}}(p)\}_{p\in\mathcal P_{\mathrm{prot}}},\{h_q\})\gets M_R$
+  \State \textbf{if} $h_M^{(R)}\neq h_M$ \textbf{then} \Return $\bot$
 \EndIf
 \State $D_0(T)\gets S\cup\bigcup_{i\in T,g}R_g(i)$
 \ForEach{$p\in D_0(T)$}
   \State $F_p\gets\Call{VerifiedOpen}{p}$;\enspace \textbf{if} $F_p=\bot$ \textbf{then} \Return $\bot$
   \State $\mathcal C[p]\gets F_p$
 \EndFor
-\State $\{\mathrm{ID}_{i,g}\}_{i\in T,g}\gets\operatorname{ParseRefs}(\mathcal C,\mathcal L_b)$
+\State $\{\mathrm{ID}_{i,g}\}_{i\in T,g}\gets\operatorname{ParseRefs}(\mathcal C,\mathcal L)$
 \State \textbf{if} $\exists(i,g):\mathrm{ID}_{i,g}\notin[0,M_g)$ \textbf{then} \Return $\bot$
-\State $D(T)\gets D_0(T)\cup\bigcup_{i\in T}\bigl(L(i)\cup\bigcup_g(V_g(i)\cup\Phi_{\mathcal L_b}(L_{g,\mathrm{ID}_{i,g}}))\bigr)$
+\State $D(T)\gets D_0(T)\cup\bigcup_{i\in T}\bigl(L(i)\cup\bigcup_g(V_g(i)\cup\Phi_{\mathcal L}(L_{g,\mathrm{ID}_{i,g}}))\bigr)$
 \ForEach{$p\in D(T)\setminus\operatorname{dom}(\mathcal C)$}
   \State $F_p\gets\Call{VerifiedOpen}{p}$;\enspace \textbf{if} $F_p=\bot$ \textbf{then} \Return $\bot$
   \State $\mathcal C[p]\gets F_p$
 \EndFor
-\State \textbf{if} $\neg\operatorname{CheckFraming}(\mathcal C,\mathcal L_b)$ \textbf{then} \Return $\bot$
-\State \Return $\{\operatorname{Decode}_i(\mathcal C,\mathcal L_b)\}_{i\in T}$
+\State \textbf{if} $\neg\operatorname{CheckFraming}(\mathcal C,\mathcal L)$ \textbf{then} \Return $\bot$
+\State \Return $\{\operatorname{Decode}_i(\mathcal C,\mathcal L)\}_{i\in T}$
 \Statex \vspace{-2pt}\hrulefill
 \Function{VerifiedOpen}{$p$}
   \State $(A_p,\ell(p),h_p)\gets d_p$;\enspace $C'_p\gets\operatorname{Fetch}(p)$
