@@ -1,5 +1,5 @@
 IoT Audit / ARC-Audit - Overleaf Source Package & Evidence Guide
-(Synced: 2026-12-02, EN 14 pages / CN 13 pages, Tables I--VII, Figs. 1--6)
+(Synced: 2026-12-28, EN 14 pages / CN 13 pages, Tables I--VI, Figs. 1--6)
 
 一、Overleaf 上传与编译说明
 1. 英文独立主稿（main.tex -> main.pdf，14 页，pdfLaTeX）：
@@ -48,7 +48,7 @@ IoT Audit / ARC-Audit - Overleaf Source Package & Evidence Guide
    - WSL 归档目录：results/route_a_secure/arc_beta030_aligned/
    - 关键文件：beta030_observations.csv、beta030_summary.csv、beta030_summary.json。
 
-4. RQ4 端到端六阶段全生命周期验证（7 日批次，70 例/方案，Table VII）：
+4. RQ4 端到端六阶段全生命周期验证（7 日批次，70 例/方案，Table VI）：
    - WSL 归档目录：results/route_a_lifecycle/formal_v1/
    - 覆盖方案：ARC (β=0.10 / β=0.30)、ARC (Conserv.)、ARC (NoEC)、BA-FGDIA、MixAudit、CRMRDA、FiDD+RepEC+、MPA+TREAT。
    - 已核验 SHA-256（见 formal_v1/SHA256.json）：
